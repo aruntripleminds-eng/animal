@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Animal Names Generator",
+    "slug": "animal-names-generator",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#FFFDF5",
+      "resizeMode": "contain"
+    },
+    "android": {
+      "package": "com.animalnamesgenerator.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#FFC82C"
+      },
+      "edgeToEdgeEnabled": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "d3191bb6-84cc-4c52-9726-8ea549169991"
+      }
+    },
+    "plugins": [
+      "expo-asset"
+    ]
+  }
+}
