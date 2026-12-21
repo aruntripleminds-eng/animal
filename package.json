@@ -11,6 +11,7 @@
     "backend:install": "npm --prefix backend install",
     "backend:migrate": "npm --prefix backend run migrate",
     "build": "vite build",
+    "start": "node scripts/serve.js",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"
