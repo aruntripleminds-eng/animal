@@ -5,6 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
+    "admin": "npm --prefix admin start",
+    "admin:install": "npm --prefix admin install",
+    "backend": "npm --prefix backend start",
+    "backend:install": "npm --prefix backend install",
+    "backend:migrate": "npm --prefix backend run migrate",
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",

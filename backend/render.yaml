@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: animal-names-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install && npm run migrate
+    startCommand: npm start
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false

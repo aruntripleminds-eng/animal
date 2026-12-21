@@ -37,11 +37,7 @@ export const DiscoverScreen: React.FC = () => {
   };
 
   const handlePlayElephant = () => {
-<<<<<<< HEAD
     triggerAnimalAudioNative(elephant.id, elephant.translations[settings.language], {
-=======
-    triggerAnimalAudioNative(elephant.translations[settings.language], elephant.soundType, {
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
       globalMuted: settings.globalMuted,
       namePronunciation: settings.namePronunciation,
       animalSounds: settings.animalSounds,

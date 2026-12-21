@@ -1,0 +1,1807 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animal Names Generator — Admin</title>
+<style>
+:root{
+  --primary:#3EC27F; --primary-dark:#2E9E66; --secondary:#FFC94D; --accent:#5BA8F5;
+  --bg:#FFF9EF; --surface:#FFFFFF; --text:#2B2B2B; --muted:#8A8577; --line:#EFE7D8;
+  --danger:#E5533C; --warn:#E5A13C; --radius:14px; --shadow:0 2px 10px rgba(60,50,30,.08);
+  --sidebar-w:232px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--text)}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+a{color:var(--primary-dark);text-decoration:none}
+h1,h2,h3{margin:0 0 .4em;line-height:1.2}
+h1{font-size:1.45rem} h2{font-size:1.15rem} h3{font-size:1rem}
+p{margin:.3em 0}
+.muted{color:var(--muted);font-size:.86rem}
+.small{font-size:.82rem}
+
+/* ---------- login ---------- */
+#login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#3EC27F 0%,#5BA8F5 100%);z-index:50}
+.login-card{background:var(--surface);border-radius:22px;box-shadow:0 18px 60px rgba(0,0,0,.25);padding:38px 36px;width:min(380px,92vw);text-align:center}
+.login-card .paw{font-size:52px}
+.login-card h1{font-size:1.3rem;margin:.2em 0 .1em}
+.login-card input{width:100%;padding:11px 14px;margin:.45rem 0;border:1.5px solid var(--line);border-radius:12px;background:#FCFBF7}
+.login-card .btn{width:100%;margin-top:.6rem}
+.login-hint{margin-top:1rem;font-size:.78rem;color:var(--muted)}
+
+/* ---------- shell ---------- */
+#shell{display:none;min-height:100vh}
+#shell.on{display:block}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:30;transition:transform .18s ease}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line);font-weight:700}
+.brand .paw{font-size:26px}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:.72rem}
+.nav{flex:1;overflow-y:auto;padding:10px 10px 16px}
+.nav .group{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 10px 4px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:var(--text);font-weight:500;margin:1px 0}
+.nav a .ico{width:20px;text-align:center}
+.nav a:hover{background:#F6F1E6}
+.nav a.active{background:var(--primary);color:#fff}
+.nav a.active .badge{background:#fff;color:var(--primary-dark)}
+.badge{margin-left:auto;background:#EFE7D8;color:#7A715E;border-radius:99px;font-size:.72rem;padding:1px 8px;font-weight:600}
+.userbox{border-top:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:10px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--secondary);display:flex;align-items:center;justify-content:center;font-weight:700}
+.role-chip{font-size:.68rem;background:#EAF6F0;color:var(--primary-dark);border-radius:6px;padding:1px 6px;font-weight:600}
+
+.main{margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;background:rgba(255,249,239,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 22px;z-index:20}
+.topbar h1{font-size:1.12rem;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .spacer{flex:1}
+.searchbox{position:relative}
+.searchbox input{width:min(320px,42vw);padding:8px 12px 8px 34px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.searchbox:before{content:'🔍';position:absolute;left:10px;top:7px;font-size:14px;opacity:.5}
+.results{position:absolute;top:110%;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);max-height:280px;overflow:auto;display:none;z-index:40}
+.results a{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.results a:last-child{border-bottom:none}
+.results img{width:34px;height:28px;object-fit:cover;border-radius:6px;background:#eee}
+#content{padding:22px;flex:1;max-width:1400px;width:100%}
+
+/* ---------- components ---------- */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:11px;font-weight:600;background:#F1EAD9;color:#5c5342;transition:filter .12s}
+.btn:hover{filter:brightness(.97)}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.warn{background:#FDEDD3;color:#8a5b00}
+.btn.danger{background:#FDE3DE;color:var(--danger)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line)}
+.btn.sm{padding:5px 10px;border-radius:9px;font-size:.82rem}
+.btn.icon{padding:5px 9px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.card h2{display:flex;align-items:center;gap:8px}
+.grid{display:grid;gap:14px}
+.grid.cols2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid.cols3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.grid.cols4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.stat{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;border-left:4px solid var(--primary)}
+.stat .num{font-size:1.5rem;font-weight:800}
+.stat .lbl{font-size:.78rem;color:var(--muted);font-weight:600}
+.stat.b-green{border-color:var(--primary)} .stat.b-yellow{border-color:var(--secondary)} .stat.b-blue{border-color:var(--accent)} .stat.b-red{border-color:var(--danger)}
+
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{position:sticky;top:0;background:#FAF5EA;text-align:left;padding:9px 12px;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:#7A715E;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FFFDF7}
+td img.cover{width:52px;height:40px;object-fit:cover;border-radius:8px;background:#f2f2f2;display:block}
+.status{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.72rem;font-weight:700}
+.status.published{background:#DFF3E8;color:#1F7A4D}
+.status.draft{background:#EEE9DC;color:#7A715E}
+.status.hidden{background:#FBE3CF;color:#9a5b13}
+.status.pending{background:#FDEFD2;color:#9a6a13}
+.status.approved{background:#DFF3E8;color:#1F7A4D}
+.status.rejected,.status.resolved{background:#E3E3E3;color:#555}
+.status.open{background:#FDE3DE;color:var(--danger)}
+.status.hidden-c{background:#E3E3E3;color:#555}
+.pill{display:inline-block;background:#F1EAD9;border-radius:99px;padding:2px 9px;font-size:.74rem;font-weight:600;color:#6d6350;margin:1px 2px 1px 0}
+.row-actions{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.filters input,.filters select{padding:8px 12px;border:1.5px solid var(--line);border-radius:11px;background:#fff}
+.filters input[type=search]{min-width:200px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar .spacer{flex:1}
+
+form .field{margin-bottom:12px}
+form label{display:block;font-size:.8rem;font-weight:700;margin-bottom:4px;color:#6d6350}
+form input[type=text],form input[type=password],form input[type=number],form input[type=date],form input[type=time],form input[type=datetime-local],form select,form textarea{width:100%;padding:9px 12px;border:1.5px solid var(--line);border-radius:11px;background:#FCFBF7}
+form textarea{min-height:80px;resize:vertical}
+form .hint{font-size:.74rem;color:var(--muted);margin-top:3px}
+.check{display:flex;align-items:center;gap:9px;padding:7px 0;font-weight:500}
+.check input{width:18px;height:18px;accent-color:var(--primary)}
+.color-row{display:flex;gap:10px;flex-wrap:wrap}
+.color-row label{flex:1;min-width:130px}
+.color-row input[type=color]{width:100%;height:38px;border:1.5px solid var(--line);border-radius:10px;padding:2px;background:#fff}
+
+/* modal */
+#modal-root{position:fixed;inset:0;display:none;align-items:flex-start;justify-content:center;background:rgba(30,25,10,.45);z-index:60;padding:4vh 14px;overflow:auto}
+#modal-root.on{display:flex}
+.modal{background:#fff;border-radius:18px;width:min(720px,96vw);box-shadow:0 24px 80px rgba(0,0,0,.3);animation:pop .16s ease}
+.modal.wide{width:min(920px,96vw)}
+@keyframes pop{from{transform:scale(.97);opacity:.4}}
+.modal .mhead{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal .mhead h2{margin:0;font-size:1.05rem}
+.modal .mbody{padding:18px 20px;max-height:72vh;overflow:auto}
+.modal .mfoot{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line)}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.tabs button{padding:8px 14px;border-radius:10px 10px 0 0;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-2px}
+.tabs button.active{color:var(--primary-dark);border-color:var(--primary);background:#F6FBF8}
+
+/* toast */
+#toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{background:#2B2B2B;color:#fff;border-radius:12px;padding:10px 18px;font-size:.9rem;box-shadow:0 6px 24px rgba(0,0,0,.25);animation:pop .15s ease;max-width:92vw}
+.toast.err{background:var(--danger)}
+.toast.ok{background:var(--primary-dark)}
+
+/* phone preview */
+#preview{position:fixed;right:0;top:0;bottom:0;width:380px;max-width:100vw;background:#F3EDE0;border-left:1px solid var(--line);z-index:45;transform:translateX(105%);transition:transform .22s ease;display:flex;flex-direction:column}
+#preview.on{transform:none}
+#preview .phead{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fff}
+.phone{flex:1;margin:14px auto;width:340px;max-width:calc(100% - 28px);background:#fff;border-radius:30px;border:8px solid #2B2B2B;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 14px 40px rgba(0,0,0,.18)}
+.phone .app{flex:1;overflow-y:auto;background:var(--pv-bg,#FFF9EF);color:var(--pv-text,#2B2B2B);position:relative}
+.phone .app-header{padding:18px 16px 10px;font-weight:800;font-size:1.2rem;display:flex;align-items:center;gap:8px}
+.phone .app-sub{padding:0 16px 10px;color:inherit;opacity:.65;font-size:.85rem}
+.pv-card{margin:8px 12px;background:#fff;border-radius:16px;box-shadow:0 3px 10px rgba(60,50,30,.1);overflow:hidden;position:relative}
+.pv-card img{width:100%;height:120px;object-fit:cover;display:block;background:#eee}
+.pv-card .pv-name{padding:8px 12px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+.pv-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 12px 12px}
+.pv-grid .pv-card{margin:0}
+.pv-grid .pv-card img{height:84px}
+.pv-aotd{margin:8px 12px 2px;border-radius:16px;padding:12px;color:#fff;background:linear-gradient(120deg,var(--pv-primary,#3EC27F),var(--pv-accent,#5BA8F5))}
+.pv-aotd .tag{font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;opacity:.85;font-weight:700}
+.pv-aotd .who{font-size:1.15rem;font-weight:800;margin-top:2px}
+.pv-nav{display:flex;border-top:1px solid rgba(0,0,0,.08);background:#fff;position:sticky;bottom:0}
+.pv-nav span{flex:1;text-align:center;padding:9px 0;font-size:.62rem;color:#888}
+.pv-nav span.active{color:var(--pv-primary,#3EC27F);font-weight:700}
+.pv-nav span b{display:block;font-size:17px}
+.pv-detail-hero{height:190px;background:#ddd;position:relative}
+.pv-detail-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.pv-chip{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.9);border-radius:99px;padding:3px 10px;font-size:.7rem;font-weight:700}
+.pv-section{padding:10px 16px}
+.pv-section h3{font-size:.95rem}
+.pv-fact{background:#fff;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:.85rem;box-shadow:0 2px 8px rgba(60,50,30,.07)}
+.pv-btn{display:flex;align-items:center;gap:8px;background:var(--pv-primary,#3EC27F);color:#fff;border-radius:99px;padding:10px 16px;font-weight:700;font-size:.9rem;justify-content:center}
+.pv-audio-row{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:.85rem;box-shadow:0 2px 8px rgba(60,50,30,.07)}
+.pv-audio-row .play{width:30px;height:30px;border-radius:50%;background:var(--pv-primary,#3EC27F);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+
+/* misc */
+.gallery{display:flex;gap:10px;overflow-x:auto;padding:6px 2px}
+.gitem{position:relative;flex:0 0 auto;width:150px}
+.gitem img{width:150px;height:110px;object-fit:cover;border-radius:10px;display:block;background:#eee}
+.gitem.cover img{outline:3px solid var(--primary)}
+.gitem .cap{position:absolute;top:6px;left:6px;background:rgba(255,255,255,.9);border-radius:8px;font-size:.66rem;padding:1px 7px;font-weight:700}
+.gitem .gact{display:flex;gap:4px;margin-top:5px;justify-content:center}
+.gitem .gact .btn{padding:3px 7px;font-size:.72rem;border-radius:7px}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.media-grid .mcell{background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.media-grid img{width:100%;height:100px;object-fit:cover;display:block;background:#eee}
+.media-grid .mfoot{padding:6px 9px;font-size:.72rem}
+.spark{width:100%;height:64px}
+.missing-item{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.9rem}
+.missing-item:last-child{border:none}
+.missing-item img{width:46px;height:36px;border-radius:8px;object-fit:cover;background:#eee}
+.up-drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted);background:#FCFAF4}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.88rem}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0}
+.right{text-align:right}
+.nowrap{white-space:nowrap}
+.mt{margin-top:14px}
+.permlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px}
+.permlist div{background:#F8F4EA;border-radius:9px;padding:6px 10px;font-size:.8rem}
+.progress{height:7px;background:#EFE7D8;border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--primary)}
+
+/* responsive */
+.burger{display:none;font-size:22px;padding:6px 10px;border-radius:10px}
+@media (max-width:1024px){
+  #preview{width:340px}
+}
+@media (max-width:900px){
+  .sidebar{transform:translateX(-105%);transition:transform .2s ease}
+  .sidebar.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}
+  .main{margin-left:0}
+  .burger{display:block}
+  #content{padding:14px}
+  .topbar{padding:10px 14px}
+  #preview{position:fixed;inset:0;width:100%;border:none}
+}
+@media (max-width:640px){
+  .searchbox input{width:52vw}
+  .grid.cols4,.grid.cols3{grid-template-columns:1fr 1fr}
+  .modal{width:96vw}
+  td img.cover{width:44px;height:34px}
+  .phone{width:300px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="login">
+  <div class="login-card">
+    <div class="paw">🐾</div>
+    <h1>Animal Names Generator</h1>
+    <p class="muted">Admin dashboard</p>
+    <form id="login-form">
+      <input type="text" id="login-user" placeholder="Username" autocomplete="username" required>
+      <input type="password" id="login-pass" placeholder="Password" autocomplete="current-password" required>
+      <button class="btn primary" type="submit">Sign in</button>
+      <div id="login-err" class="muted" style="color:var(--danger)"></div>
+    </form>
+    <div class="login-hint">Default first-run account: <b>admin</b> / <b>admin123</b> (change it under Access → Users)</div>
+  </div>
+</div>
+
+<!-- ================= SHELL ================= -->
+<div id="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="paw">🐾</span><span>Animal Names<small>Generator admin</small></span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="userbox">
+      <div class="avatar" id="user-avatar">A</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:.9rem" id="user-name">—</div>
+        <span class="role-chip" id="user-role">—</span>
+      </div>
+      <button class="btn icon sm" id="logout-btn" title="Log out">⎋</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <button class="burger" id="burger">☰</button>
+      <h1 id="page-title">Overview</h1>
+      <span class="spacer"></span>
+      <div class="searchbox" id="searchbox">
+        <input type="search" id="global-search" placeholder="Search animals…" autocomplete="off">
+        <div class="results" id="search-results"></div>
+      </div>
+      <button class="btn sm ghost" id="preview-btn" title="Live app preview">📱 Preview</button>
+    </div>
+    <div id="content"></div>
+  </div>
+</div>
+
+<!-- ================= PHONE PREVIEW ================= -->
+<div id="preview">
+  <div class="phead">
+    <b>📱 App preview</b>
+    <select id="preview-screen" style="margin-left:auto;padding:6px 10px;border-radius:9px;border:1.5px solid var(--line)">
+      <option value="home">Home / Feed</option>
+      <option value="discover">Discover</option>
+      <option value="detail">Animal detail</option>
+      <option value="collection">My Animals</option>
+      <option value="more">More</option>
+    </select>
+    <button class="btn icon sm" id="preview-close">✕</button>
+  </div>
+  <div class="phone"><div class="app" id="preview-app"></div></div>
+</div>
+
+<div id="modal-root"></div>
+<div id="toasts"></div>
+<script>
+/* ============================================================
+   Animal Names Generator — admin dashboard (single-file app)
+   ============================================================ */
+'use strict';
+
+/* ---------- tiny helpers ---------- */
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bytes = n => n >= 1048576 ? (n/1048576).toFixed(1)+' MB' : n >= 1024 ? (n/1024).toFixed(1)+' KB' : (n||0)+' B';
+const S = { user:null, token:localStorage.getItem('an_token')||'', languages:[], appearance:null, route:null };
+
+async function api(method, path, body, isForm) {
+  const headers = {};
+  if (S.token) headers.Authorization = 'Bearer ' + S.token;
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
+  const res = await fetch(path, { method, headers, body: body === undefined ? undefined : (isForm ? body : JSON.stringify(body)) });
+  let json = {};
+  try { json = await res.json(); } catch {}
+  if (!res.ok) {
+    if (res.status === 401 && S.user) { doLogout(true); }
+    throw new Error(json.error || res.statusText || ('HTTP ' + res.status));
+  }
+  return json;
+}
+function toast(msg, kind) {
+  const el = document.createElement('div');
+  el.className = 'toast ' + (kind || 'ok');
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.remove(), 3400);
+}
+function openModal(title, html, wide) {
+  const root = $('#modal-root');
+  root.innerHTML = `<div class="modal${wide ? ' wide' : ''}">
+    <div class="mhead"><h2>${esc(title)}</h2><button class="btn icon sm" onclick="closeModal()">✕</button></div>
+    <div class="mbody">${html}</div></div>`;
+  root.classList.add('on');
+}
+function closeModal() { $('#modal-root').classList.remove('on'); $('#modal-root').innerHTML = ''; }
+$('#modal-root') && $('#modal-root').addEventListener('click', e => { if (e.target.id === 'modal-root') closeModal(); });
+function confirm2(msg) { return window.confirm(msg); }
+
+/* ---------- nav ---------- */
+const NAV = [
+  { group: 'Overview' },
+  { id: 'overview', ico: '📊', label: 'Dashboard' },
+  { group: 'Content' },
+  { id: 'categories', ico: '🗂️', label: 'Categories' },
+  { id: 'animals', ico: '🦁', label: 'Animals' },
+  { id: 'media', ico: '🖼️', label: 'Media library' },
+  { group: 'App experience' },
+  { id: 'feed', ico: '🧭', label: 'Feed & Discover' },
+  { id: 'engagement', ico: '💬', label: 'Engagement & Safety' },
+  { id: 'appearance', ico: '🎨', label: 'Appearance & Branding' },
+  { id: 'screens', ico: '📱', label: 'App Screens' },
+  { id: 'languages', ico: '🌍', label: 'Languages & Sound' },
+  { id: 'notifications', ico: '🔔', label: 'Notifications' },
+  { id: 'pages', ico: '📄', label: 'Help & Privacy' },
+  { group: 'Access' },
+  { id: 'users', ico: '🛡️', label: 'Users & Roles' },
+  { id: 'audit', ico: '📜', label: 'Audit log' },
+];
+const ROLE_CAN_SEE = { admin: null, editor: ['categories','animals','media','feed','engagement','appearance','screens','languages','notifications','pages'], viewer: ['overview','categories','animals','media','feed','engagement','appearance','screens','languages','notifications','pages','audit'] };
+function canSee(id) { const list = ROLE_CAN_SEE[S.user?.role]; return !list || list.includes(id); }
+function renderNav() {
+  $('#nav').innerHTML = NAV.map(item => {
+    if (item.group) { const anyNext = NAV.slice(NAV.indexOf(item)+1).some(i => i.id && canSee(i.id)); return anyNext ? `<div class="group">${esc(item.group)}</div>` : ''; }
+    if (!canSee(item.id)) return '';
+    return `<a href="#/${item.id}" data-nav="${item.id}"><span class="ico">${item.ico}</span>${esc(item.label)}<span class="badge" id="badge-${item.id}" style="display:none"></span></a>`;
+  }).join('');
+}
+function setBadge(id, n) { const el = $('#badge-' + id); if (el) { el.textContent = n; el.style.display = n > 0 ? '' : 'none'; } }
+
+/* ---------- router ---------- */
+const ROUTES = {}; // id -> {title, render(el, params)}
+async function route() {
+  if (!S.user) return;
+  const hash = (location.hash || '#/overview').slice(2);
+  const [pathQ, queryQ] = hash.split('?');
+  const params = Object.fromEntries(new URLSearchParams(queryQ || ''));
+  const pathParts = pathQ.split('/');
+  let name = pathParts[0] || 'overview';
+  if (pathParts[1]) params.id = pathParts[1];
+  if (!ROUTES[name] || !canSee(name === 'animal' ? 'animals' : name)) name = 'overview';
+  S.route = { name, params };
+  $$('#nav a').forEach(a => a.classList.toggle('active', a.dataset.nav === (name === 'animal' ? 'animals' : name)));
+  const el = $('#content');
+  el.innerHTML = '<p class="muted">Loading…</p>';
+  try { await ROUTES[name].render(el, params); }
+  catch (e) { el.innerHTML = `<div class="card"><h2>Something went wrong</h2><p class="muted">${esc(e.message)}</p><button class="btn" onclick="route()">Retry</button></div>`; }
+  $('#page-title').textContent = ROUTES[name].title;
+  $('#sidebar').classList.remove('open');
+}
+window.addEventListener('hashchange', route);
+function go(path) { location.hash = path; }
+
+/* ---------- auth ---------- */
+async function boot() {
+  if (!S.token) { showLogin(); return; }
+  try {
+    const me = await api('GET', '/api/auth/me');
+    S.user = me.user;
+    $('#login').style.display = 'none';
+    $('#shell').classList.add('on');
+    renderNav();
+    $('#user-name').textContent = S.user.display_name || S.user.username;
+    $('#user-role').textContent = S.user.role;
+    $('#user-avatar').textContent = (S.user.display_name || S.user.username || 'A')[0].toUpperCase();
+    await route();
+    refreshBadges();
+    setInterval(refreshBadges, 30000);
+  } catch (e) { S.token = ''; localStorage.removeItem('an_token'); showLogin(); }
+}
+function showLogin() {
+  $('#login').style.display = '';
+  $('#shell').classList.remove('on');
+  $('#login-user').focus();
+}
+function doLogout(silent) {
+  if (!silent) api('POST', '/api/auth/logout').catch(() => {});
+  S.token = ''; S.user = null; localStorage.removeItem('an_token');
+  showLogin();
+}
+$('#login-form') && $('#login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('#login-err').textContent = '';
+  try {
+    const r = await api('POST', '/api/auth/login', { username: $('#login-user').value.trim(), password: $('#login-pass').value });
+    S.token = r.token; localStorage.setItem('an_token', S.token);
+    await boot();
+  } catch (err) { $('#login-err').textContent = err.message; }
+});
+$('#logout-btn').addEventListener('click', () => doLogout());
+$('#burger').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
+
+/* ---------- global search ---------- */
+$('#global-search').addEventListener('input', async e => {
+  const q = e.target.value.trim();
+  const box = $('#search-results');
+  if (q.length < 2) { box.style.display = 'none'; return; }
+  try {
+    const rows = await api('GET', '/api/animals?q=' + encodeURIComponent(q));
+    box.innerHTML = rows.length ? rows.slice(0, 8).map(a => `
+      <a href="#/animal/${a.id}">
+        ${a.cover_url ? `<img src="${esc(a.cover_url)}" alt="">` : '<span style="font-size:20px">🐾</span>'}
+        <span><b>${esc(a.name)}</b> <span class="muted">· ${esc(a.category_name)}</span>
+        <br><span class="muted small">${esc(a.status)} · ${a.photo_count} photos · ${a.audio_count} clips</span></span>
+      </a>`).join('') : '<a><span class="muted">No animals found</span></a>';
+    box.style.display = 'block';
+  } catch (err) { box.style.display = 'none'; }
+});
+document.addEventListener('click', e => { if (!e.target.closest('#searchbox')) $('#search-results').style.display = 'none'; });
+
+/* ---------- badges ---------- */
+async function refreshBadges() {
+  if (!S.user || S.user.role === 'viewer') return;
+  try {
+    const s = await api('GET', '/api/engagement/summary');
+    setBadge('engagement', s.comments_pending + s.reports_open);
+  } catch {}
+}
+</script>
+<script>
+'use strict';
+/* ================= OVERVIEW ================= */
+ROUTES.overview = {
+  title: 'Overview',
+  async render(el) {
+    const [ov, missing, s] = await Promise.all([
+      api('GET', '/api/analytics/overview'),
+      api('GET', '/api/analytics/missing-media'),
+      api('GET', '/api/engagement/summary').catch(() => null),
+    ]);
+    const maxDaily = Math.max(1, ...ov.daily.map(d => d.views + d.audio_plays));
+    el.innerHTML = `
+      <div class="grid cols4">
+        <div class="stat b-blue"><div class="num">${ov.totals.views}</div><div class="lbl">👀 Animal views</div></div>
+        <div class="stat b-green"><div class="num">${ov.totals.likes}</div><div class="lbl">❤️ Likes</div></div>
+        <div class="stat b-yellow"><div class="num">${ov.totals.bookmarks}</div><div class="lbl">🔖 Saves / bookmarks</div></div>
+        <div class="stat b-green"><div class="num">${ov.totals.audio_plays}</div><div class="lbl">🔊 Audio plays</div></div>
+        <div class="stat b-blue"><div class="num">${ov.totals.shares}</div><div class="lbl">📤 Shares</div></div>
+        ${s ? `<div class="stat b-yellow"><div class="num">${s.comments_pending}</div><div class="lbl">💬 Comments pending</div></div>
+        <div class="stat b-red"><div class="num">${s.reports_open}</div><div class="lbl">🚩 Reports open</div></div>` : ''}
+        <div class="stat b-red"><div class="num">${missing.animals.length}</div><div class="lbl">⚠️ Missing media</div></div>
+      </div>
+
+      <div class="grid cols2 mt">
+        <div class="card">
+          <h2>📈 Last 14 days</h2>
+          <canvas class="spark" id="spark" width="600" height="128"></canvas>
+          <div class="grid cols3 small mt">
+            <div><b>${ov.content.animals_published}</b>/${ov.content.animals} animals published</div>
+            <div><b>${ov.content.categories_published}</b>/${ov.content.categories} categories live</div>
+            <div><b>${ov.content.photos}</b> photos · <b>${ov.content.audio_clips}</b> audio clips</div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>⚠️ Missing media <span class="badge" style="margin-left:auto">${missing.animals.length}</span></h2>
+          ${missing.animals.length ? missing.animals.slice(0, 6).map(m => `
+            <div class="missing-item">
+              <span style="font-size:20px">🐾</span>
+              <span style="flex:1"><b>${esc(m.name)}</b> <span class="muted">· ${esc(m.category_name)}</span>
+                <br>${m.problems.map(p => `<span class="pill">${esc(p)}</span>`).join('')}</span>
+              <a class="btn sm ghost" href="#/animal/${m.id}">Open</a>
+            </div>`).join('') : '<p class="muted">All published animals have photos, covers and pronunciations. 🎉</p>'}
+          ${missing.orphan_files.length ? `<p class="muted small mt">${missing.orphan_files.length} orphan file(s) on disk not linked to any animal.</p>` : ''}
+        </div>
+      </div>
+
+      <div class="grid cols3 mt">
+        <div class="card"><h2>👀 Most viewed</h2>${ov.top.viewed.map(t => lineRow(t.name, t.category_name, t.views)).join('') || emptyBox()}</div>
+        <div class="card"><h2>❤️ Most liked</h2>${ov.top.liked.map(t => lineRow(t.name, '', t.likes)).join('') || emptyBox()}</div>
+        <div class="card"><h2>🔊 Most played</h2>${ov.top.audio.map(t => lineRow(t.name, '', t.plays)).join('') || emptyBox()}</div>
+      </div>`;
+
+    function lineRow(name, sub, val) {
+      return `<div class="missing-item"><span style="flex:1"><b>${esc(name)}</b>${sub ? ` <span class="muted">· ${esc(sub)}</span>` : ''}</span><span class="pill">${val}</span></div>`;
+    }
+    function emptyBox() { return '<p class="muted">No data yet.</p>'; }
+
+    /* sparkline */
+    const c = $('#spark'), ctx = c.getContext('2d');
+    const W = c.width, H = c.height, pad = 6;
+    ctx.clearRect(0, 0, W, H);
+    const draw = (key, color) => {
+      const vals = ov.daily.map(d => d[key]);
+      const max = Math.max(1, ...vals, ...ov.daily.map(d => d.views + d.audio_plays));
+      ctx.beginPath();
+      vals.forEach((v, i) => {
+        const x = pad + i * ((W - pad * 2) / (vals.length - 1));
+        const y = H - pad - (v / max) * (H - pad * 2);
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      });
+      ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke();
+    };
+    draw('views', '#3EC27F'); draw('audio_plays', '#5BA8F5');
+    ctx.font = '11px sans-serif';
+    ov.daily.forEach((d, i) => { if (i % 3 === 0) { ctx.fillStyle = '#8A8577'; ctx.fillText(d.date.slice(5), pad + i * ((W - pad * 2) / 13), H - 0); } });
+  }
+};
+
+/* ================= CATEGORIES ================= */
+let CAT_ROWS = [];
+ROUTES.categories = {
+  title: 'Categories',
+  async render(el) {
+    el.innerHTML = `
+      <div class="toolbar">
+        <button class="btn primary" onclick="categoryForm()">＋ New category</button>
+        <button class="btn ghost" onclick="importCsv('categories')">⬆ Import CSV</button>
+        <a class="btn ghost" href="/api/export/categories?token=${encodeURIComponent(S.token)}" download>⬇ Export CSV</a>
+        <span class="spacer"></span>
+        <input type="search" id="cat-q" placeholder="Search categories…" oninput="renderCatTable()">
+        <select id="cat-status" onchange="renderCatTable()">
+          <option value="all">All statuses</option><option>published</option><option>hidden</option><option>draft</option>
+        </select>
+      </div>
+      <div class="table-wrap"><table id="cat-table"></table></div>
+      <p class="muted small mt">Reorder with ↑ ↓ — the app shows categories in this order.</p>`;
+    CAT_ROWS = await api('GET', '/api/categories');
+    renderCatTable();
+  }
+};
+function renderCatTable() {
+  const q = ($('#cat-q')?.value || '').toLowerCase(), st = $('#cat-status')?.value || 'all';
+  const rows = CAT_ROWS.filter(c => (st === 'all' || c.status === st) && (!q || (c.name + c.slug + c.description).toLowerCase().includes(q)));
+  $('#cat-table').innerHTML = `
+    <thead><tr><th></th><th>Category</th><th>Status</th><th class="right">Animals</th><th>Translations</th><th class="right">Actions</th></tr></thead>
+    <tbody>${rows.map(c => {
+      const i = CAT_ROWS.findIndex(x => x.id === c.id);
+      const coverSrc = c.cover_filename ? `/media/photos/${c.cover_filename}` : '';
+      const trs = Object.entries(c.translations || {}).filter(([k, v]) => v && (v.name || v.description)).map(([k, v]) => `<span class="pill">${esc(k)}: ${esc(v.name || '')}</span>`).join('');
+      return `<tr>
+        <td class="nowrap">
+          <button class="btn icon sm" title="Move up" ${i === 0 ? 'disabled' : ''} onclick="moveCategory(${c.id},-1)">↑</button>
+          <button class="btn icon sm" title="Move down" ${i === CAT_ROWS.length - 1 ? 'disabled' : ''} onclick="moveCategory(${c.id},1)">↓</button>
+        </td>
+        <td><div style="display:flex;gap:10px;align-items:center">
+          ${coverSrc ? `<img class="cover" src="${esc(coverSrc)}" alt="">` : '<span style="font-size:26px">' + esc(c.icon || '🐾') + '</span>'}
+          <span><b>${esc(c.icon || '')} ${esc(c.name)}</b><br><span class="muted small">${esc(c.slug)} · <span style="color:${esc(c.color)}">${esc(c.color)}</span></span></span>
+        </div></td>
+        <td><span class="status ${esc(c.status)}">${esc(c.status)}</span></td>
+        <td class="right">${c.animal_count} <span class="muted small">(${c.published_count} live)</span></td>
+        <td>${trs || '<span class="muted small">—</span>'}</td>
+        <td><div class="row-actions">
+          ${c.status !== 'published' ? `<button class="btn sm primary" onclick="setCategoryStatus(${c.id},'published')">Publish</button>` : `<button class="btn sm warn" onclick="setCategoryStatus(${c.id},'hidden')">Hide</button>`}
+          <button class="btn sm ghost" onclick="categoryForm(${c.id})">Edit</button>
+          <button class="btn sm ghost" onclick="previewCategory(${c.id})" title="Preview in app">📱</button>
+          <button class="btn sm danger" onclick="deleteCategory(${c.id})">🗑</button>
+        </div></td></tr>`;
+    }).join('') || '<tr><td colspan="6"><p class="muted">No categories found.</p></td></tr>'}</tbody>`;
+}
+async function moveCategory(id, dir) {
+  const ids = CAT_ROWS.map(c => c.id);
+  const i = ids.indexOf(id), j = i + dir;
+  if (j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  await api('POST', '/api/categories/reorder', { ids });
+  CAT_ROWS = await api('GET', '/api/categories');
+  renderCatTable(); toast('Order saved');
+}
+async function setCategoryStatus(id, status) {
+  await api('PATCH', `/api/categories/${id}/status`, { status });
+  CAT_ROWS = await api('GET', '/api/categories');
+  renderCatTable(); toast(status === 'published' ? 'Category published' : 'Category hidden');
+}
+async function deleteCategory(id) {
+  const c = CAT_ROWS.find(x => x.id === id);
+  const force = c.animal_count > 0 ? confirm2(`“${c.name}” contains ${c.animal_count} animal(s). Delete them ALL as well?\nOK = delete category + animals + their media links.`) : confirm2(`Delete category “${c.name}”?`);
+  if (!force) return;
+  await api('DELETE', `/api/categories/${id}${c.animal_count > 0 ? '?force=1' : ''}`);
+  CAT_ROWS = await api('GET', '/api/categories');
+  renderCatTable(); toast('Category deleted');
+}
+async function categoryForm(id) {
+  const cat = id ? CAT_ROWS.find(x => x.id === id) : { name: '', slug: '', description: '', color: '#4CAF50', icon: '🐾', status: 'draft', translations: {} };
+  const langs = (await api('GET', '/api/content/languages')).filter(l => l.enabled && !l.is_default);
+  const trHtml = langs.map(l => {
+    const t = cat.translations?.[l.code] || {};
+    return `<h3 class="mt">${esc(l.native_name || l.name)} (${esc(l.code)})</h3>
+      <div class="field"><label>Name</label><input type="text" data-tr="name" data-lang="${esc(l.code)}" value="${esc(t.name || '')}"></div>
+      <div class="field"><label>Description</label><textarea data-tr="description" data-lang="${esc(l.code)}">${esc(t.description || '')}</textarea></div>`;
+  }).join('');
+  openModal(id ? 'Edit category' : 'New category', `
+    <div class="field"><label>Name *</label><input type="text" id="c-name" value="${esc(cat.name)}"></div>
+    <div class="grid cols2">
+      <div class="field"><label>Slug (auto from name if empty)</label><input type="text" id="c-slug" value="${esc(cat.slug)}"></div>
+      <div class="field"><label>Status</label><select id="c-status">${['draft', 'hidden', 'published'].map(s => `<option ${cat.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+    </div>
+    <div class="grid cols2">
+      <div class="field"><label>Icon (emoji)</label><input type="text" id="c-icon" value="${esc(cat.icon)}" maxlength="8"></div>
+      <div class="field"><label>Color</label><input type="color" id="c-color" value="${esc(cat.color)}" style="height:40px"></div>
+    </div>
+    <div class="field"><label>Description</label><textarea id="c-desc">${esc(cat.description)}</textarea></div>
+    <div class="up-drop mt">🖼️ Cover image: pick one from any animal’s photos after saving, or set it in the Animals editor.</div>
+    ${trHtml}`,
+    async () => {}, true);
+  const foot = document.createElement('div');
+  foot.className = 'mfoot';
+  foot.innerHTML = `<button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="c-save">Save category</button>`;
+  $('#modal-root .modal').appendChild(foot);
+  $('#c-save').onclick = async () => {
+    const translations = {};
+    $$('#modal-root [data-tr]').forEach(inp => {
+      const lang = inp.dataset.lang, key = inp.dataset.tr;
+      translations[lang] = translations[lang] || {};
+      translations[lang][key] = inp.value;
+    });
+    const body = {
+      name: $('#c-name').value.trim(), slug: $('#c-slug').value.trim(), description: $('#c-desc').value,
+      icon: $('#c-icon').value || '🐾', color: $('#c-color').value, status: $('#c-status').value, translations,
+    };
+    if (!body.name) return toast('Name is required', 'err');
+    try {
+      if (id) await api('PUT', '/api/categories/' + id, body);
+      else await api('POST', '/api/categories', body);
+      closeModal(); toast('Category saved');
+      CAT_ROWS = await api('GET', '/api/categories'); renderCatTable();
+    } catch (e) { toast(e.message, 'err'); }
+  };
+}
+async function previewCategory(id) {
+  const c = CAT_ROWS.find(x => x.id === id);
+  openPreview('discover');
+  toast(`Previewing “${c.name}” — choose Discover in the phone`);
+}
+async function importCsv(kind) {
+  openModal(`Import ${kind} (CSV)`, `
+    <p class="muted">Upload a CSV file or paste CSV text. Rows are matched by <b>slug</b> — existing records are updated, new slugs are created.
+    ${kind === 'animals' ? 'Required columns: <code>name</code>, <code>category_slug</code>.' : 'Required column: <code>name</code>.'}
+    Export a file first to get the exact column layout.</p>
+    <div class="field"><label>CSV file</label><input type="file" id="csv-file" accept=".csv,text/csv"></div>
+    <div class="field"><label>…or paste CSV</label><textarea id="csv-text" style="min-height:120px" placeholder="slug,name,status,color,icon,description"></textarea></div>`,
+    async () => {});
+  const foot = document.createElement('div');
+  foot.className = 'mfoot';
+  foot.innerHTML = `<button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="csv-go">Import</button>`;
+  $('#modal-root .modal').appendChild(foot);
+  $('#csv-go').onclick = async () => {
+    const fd = new FormData();
+    fd.append('kind', kind);
+    const f = $('#csv-file').files[0];
+    if (f) fd.append('file', f); else fd.append('csv', $('#csv-text').value);
+    try {
+      const r = await api('POST', '/api/import', fd, true);
+      openModal('Import result', `
+        <div class="grid cols3">
+          <div class="stat b-green"><div class="num">${r.created}</div><div class="lbl">created</div></div>
+          <div class="stat b-blue"><div class="num">${r.updated}</div><div class="lbl">updated</div></div>
+          <div class="stat b-red"><div class="num">${r.errors.length}</div><div class="lbl">errors</div></div>
+        </div>
+        ${r.errors.length ? `<div class="mt">${r.errors.map(e => `<div class="missing-item">Row ${e.row}: ${esc(e.error)}</div>`).join('')}</div>` : '<p class="mt muted">All rows imported cleanly. ✅</p>'}`);
+      closeModal();
+      if (kind === 'categories') { CAT_ROWS = await api('GET', '/api/categories'); renderCatTable(); }
+      route();
+    } catch (e) { toast(e.message, 'err'); }
+  };
+}
+</script>
+<script>
+'use strict';
+/* ================= ANIMALS LIST ================= */
+let AN_ROWS = [], AN_CATS = [];
+ROUTES.animals = {
+  title: 'Animals',
+  async render(el) {
+    AN_CATS = await api('GET', '/api/categories');
+    el.innerHTML = `
+      <div class="toolbar">
+        <button class="btn primary" onclick="createAnimal()">＋ New animal</button>
+        <button class="btn ghost" onclick="importCsv('animals')">⬆ Import CSV</button>
+        <a class="btn ghost" href="/api/export/animals?token=${encodeURIComponent(S.token)}" download>⬇ Export CSV</a>
+        <span class="spacer"></span>
+        <input type="search" id="an-q" placeholder="Search name, habitat, region…" oninput="renderAnimalTable()">
+        <select id="an-cat" onchange="renderAnimalTable()">
+          <option value="">All categories</option>${AN_CATS.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}
+        </select>
+        <select id="an-status" onchange="renderAnimalTable()">
+          <option value="all">All statuses</option><option>published</option><option>hidden</option><option>draft</option>
+        </select>
+        <label class="check small" style="margin:0"><input type="checkbox" id="an-missing" onchange="loadAnimals()"> missing media</label>
+      </div>
+      <div class="table-wrap"><table id="an-table"></table></div>
+      <p class="muted small mt">Order within a category = the vertical feed order (when feed mode is “manual”).</p>`;
+    await loadAnimals();
+  }
+};
+async function loadAnimals() {
+  const q = $('#an-q')?.value || '', cat = $('#an-cat')?.value || '', st = $('#an-status')?.value || 'all', miss = $('#an-missing')?.checked ? '1' : '';
+  const p = new URLSearchParams();
+  if (q) p.set('q', q); if (cat) p.set('category_id', cat); if (st && st !== 'all') p.set('status', st); if (miss) p.set('missing_media', miss);
+  AN_ROWS = await api('GET', '/api/animals?' + p.toString());
+  renderAnimalTable();
+}
+function renderAnimalTable() {
+  $('#an-table').innerHTML = `
+    <thead><tr><th></th><th>Animal</th><th>Category</th><th>Status</th><th class="right">Media</th><th class="right">❤️</th><th class="right">Actions</th></tr></thead>
+    <tbody>${AN_ROWS.map(a => {
+      const i = AN_ROWS.findIndex(x => x.id === a.id);
+      const sameCat = AN_ROWS.filter(x => x.category_id === a.category_id);
+      const j = sameCat.findIndex(x => x.id === a.id);
+      const mediaDots = (a.photo_count === 0 ? '<span class="pill" style="background:#FDE3DE;color:var(--danger)">no photos</span>' : `<span class="pill">📷 ${a.photo_count}</span>`)
+        + (a.pronunciation_count === 0 ? '<span class="pill" style="background:#FDE3DE;color:var(--danger)">no audio</span>' : `<span class="pill">🔊 ${a.audio_count}</span>`);
+      return `<tr>
+        <td class="nowrap">
+          <button class="btn icon sm" title="Move up in feed" ${j === 0 ? 'disabled' : ''} onclick="moveAnimal(${a.id},-1)">↑</button>
+          <button class="btn icon sm" title="Move down in feed" ${j === sameCat.length - 1 ? 'disabled' : ''} onclick="moveAnimal(${a.id},1)">↓</button>
+        </td>
+        <td><div style="display:flex;gap:10px;align-items:center">
+          ${a.cover_url ? `<img class="cover" src="${esc(a.cover_url)}" alt="">` : '<span style="font-size:24px">🐾</span>'}
+          <span><b>${esc(a.name)}</b>${a.featured ? ' <span title="Featured" style="font-size:14px">⭐</span>' : ''}<br><span class="muted small">${esc(a.slug)}</span></span>
+        </div></td>
+        <td>${esc(a.category_name)}</td>
+        <td><span class="status ${esc(a.status)}">${esc(a.status)}</span></td>
+        <td class="right nowrap">${mediaDots}</td>
+        <td class="right">${a.like_count ?? ''}</td>
+        <td><div class="row-actions">
+          <a class="btn sm primary" href="#/animal/${a.id}">Open</a>
+          ${a.status !== 'published' ? `<button class="btn sm primary" onclick="quickPublish(${a.id})">Publish</button>` : `<button class="btn sm warn" onclick="quickHide(${a.id})">Hide</button>`}
+          <button class="btn sm ghost" title="Feature / unfeature" onclick="toggleFeature(${a.id})">${a.featured ? '⭐' : '☆'}</button>
+          <button class="btn sm ghost" title="Preview in app" onclick="openPreview('detail','${esc(a.slug)}')">📱</button>
+        </div></td></tr>`;
+    }).join('') || '<tr><td colspan="7"><p class="muted">No animals match.</p></td></tr>'}</tbody>`;
+}
+async function moveAnimal(id, dir) {
+  const a = AN_ROWS.find(x => x.id === id);
+  const sameCat = AN_ROWS.filter(x => x.category_id === a.category_id);
+  const ids = sameCat.map(x => x.id);
+  const i = ids.indexOf(id), j = i + dir;
+  if (j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  await api('POST', '/api/animals/reorder', { category_id: a.category_id, ids });
+  await loadAnimals(); toast('Feed order saved');
+}
+async function quickPublish(id) {
+  const r = await api('PATCH', `/api/animals/${id}/status`, { status: 'published' });
+  await loadAnimals(); toast('Published');
+  if (r.warnings?.length) toast(r.warnings.join(' '), 'err');
+  route();
+}
+async function quickHide(id) { await api('PATCH', `/api/animals/${id}/status`, { status: 'hidden' }); await loadAnimals(); toast('Hidden'); }
+async function toggleFeature(id) {
+  const a = AN_ROWS.find(x => x.id === id);
+  await api('PATCH', `/api/animals/${id}/featured`, { featured: !a.featured });
+  await loadAnimals(); toast(a.featured ? 'Removed from featured' : 'Marked as featured (⭐ animals can power “Animal of the Day”)');
+}
+async function createAnimal() {
+  const cats = await api('GET', '/api/categories');
+  if (!cats.length) return toast('Create a category first', 'err');
+  openModal('New animal', `
+    <div class="field"><label>Name *</label><input type="text" id="na-name"></div>
+    <div class="field"><label>Category *</label><select id="na-cat">${cats.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+    <div class="field"><label>Status</label><select id="na-status"><option>draft</option><option>hidden</option><option>published</option></select></div>
+    <p class="muted small">You can add photos, audio, facts and translations right after creating.</p>`);
+  const foot = document.createElement('div'); foot.className = 'mfoot';
+  foot.innerHTML = `<button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="na-go">Create</button>`;
+  $('#modal-root .modal').appendChild(foot);
+  $('#na-go').onclick = async () => {
+    try {
+      const a = await api('POST', '/api/animals', { name: $('#na-name').value.trim(), category_id: Number($('#na-cat').value), status: $('#na-status').value });
+      closeModal(); go('#/animal/' + a.id);
+    } catch (e) { toast(e.message, 'err'); }
+  };
+}
+
+/* ================= ANIMAL EDITOR ================= */
+ROUTES.animal = {
+  title: 'Animal editor',
+  async render(el, params) {
+    if (!params.id) return go('#/animals');
+    const a = await api('GET', '/api/animals/' + params.id);
+    window.__AN = a;
+    const langs = (await api('GET', '/api/content/languages')).filter(l => l.enabled);
+    S.languages = langs;
+    el.innerHTML = `
+      <div class="toolbar">
+        <a class="btn ghost" href="#/animals">← All animals</a>
+        <span class="spacer"></span>
+        <button class="btn ghost" onclick="openPreview('detail','${esc(a.slug)}')">📱 Preview in app</button>
+        ${a.status === 'published' ? `<button class="btn warn" onclick="setAnimalStatus('${a.id}','hidden')">Hide from app</button>`
+          : `<button class="btn primary" onclick="setAnimalStatus('${a.id}','published')">🚀 Publish</button>`}
+        <button class="btn danger" onclick="deleteAnimal('${a.id}')">🗑 Delete</button>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+          ${a.photos[0] ? `<img class="cover" style="width:74px;height:58px" src="/media/photos/${esc(a.photos[0].filename)}">` : ''}
+          <div style="flex:1;min-width:200px"><h1 style="margin:0">${esc(a.name)}</h1>
+            <div class="muted">${esc(a.category_name)} · ${esc(a.slug)} · <span class="status ${esc(a.status)}">${esc(a.status)}</span>
+            ${a.featured ? '<span class="pill">⭐ featured</span>' : ''}</div></div>
+          <div class="muted small">❤️ ${a.like_count} likes · 🔖 ${a.bookmark_count} saves</div>
+        </div>
+      </div>
+      <div class="tabs" id="an-tabs">
+        <button data-tab="basics" class="active"> Basics</button>
+        <button data-tab="translations">🌍 Translations</button>
+        <button data-tab="media">🖼️ Photos & Audio</button>
+      </div>
+      <div id="tab-basics">${animalBasicsHtml(a)}</div>
+      <div id="tab-translations" style="display:none">${animalTranslationsHtml(a, langs)}</div>
+      <div id="tab-media" style="display:none">${animalMediaHtml(a, langs)}</div>`;
+    $('#an-tabs').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      $$('#an-tabs button').forEach(x => x.classList.toggle('active', x === b));
+      ['basics', 'translations', 'media'].forEach(t => $('#tab-' + t).style.display = t === b.dataset.tab ? '' : 'none');
+    });
+  }
+};
+function collectAnimalBasics() {
+  return {
+    name: $('#a-name').value.trim(), slug: $('#a-slug').value.trim(),
+    category_id: Number($('#a-cat').value), status: window.__AN.status,
+    description: $('#a-desc').value,
+    facts: $('#a-facts').value.split('\n').map(s => s.trim()).filter(Boolean),
+    habitat: $('#a-habitat').value, region: $('#a-region').value, diet: $('#a-diet').value,
+    lifespan: $('#a-lifespan').value, size: $('#a-size').value,
+  };
+}
+function animalBasicsHtml(a) {
+  return `<div class="card">
+    <h2>🦁 Basics</h2>
+    <div class="grid cols2">
+      <div class="field"><label>Name *</label><input type="text" id="a-name" value="${esc(a.name)}"></div>
+      <div class="field"><label>Slug (URL)</label><input type="text" id="a-slug" value="${esc(a.slug)}"></div>
+    </div>
+    <div class="field"><label>Category</label><select id="a-cat">${AN_CATS.map(c => `<option value="${c.id}" ${c.id === a.category_id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
+    <div class="field"><label>Description shown under the photos</label><textarea id="a-desc">${esc(a.description)}</textarea></div>
+    <div class="field"><label>Fun facts — one per line</label><textarea id="a-facts" placeholder="Cows have four stomachs…">${esc((a.facts || []).join('\n'))}</textarea></div>
+    <div class="grid cols2">
+      <div class="field"><label>Habitat</label><input type="text" id="a-habitat" value="${esc(a.habitat)}"></div>
+      <div class="field"><label>Region</label><input type="text" id="a-region" value="${esc(a.region)}"></div>
+    </div>
+    <div class="grid cols3">
+      <div class="field"><label>Diet</label><input type="text" id="a-diet" value="${esc(a.diet)}"></div>
+      <div class="field"><label>Lifespan</label><input type="text" id="a-lifespan" value="${esc(a.lifespan)}"></div>
+      <div class="field"><label>Size</label><input type="text" id="a-size" value="${esc(a.size)}"></div>
+    </div>
+    <button class="btn primary" onclick="saveBasics()">💾 Save basics</button>
+  </div>`;
+}
+async function saveBasics() {
+  try {
+    const body = collectAnimalBasics();
+    const r = await api('PUT', '/api/animals/' + window.__AN.id, body);
+    window.__AN = r; toast('Basics saved');
+    route();
+  } catch (e) { toast(e.message, 'err'); }
+}
+function animalTranslationsHtml(a, langs) {
+  return `<div class="card"><h2>🌍 Translations</h2>
+    <p class="muted small">Kids hear and read the animal name in their language. Pronunciation audio per language is managed in the Photos & Audio tab.</p>
+    ${langs.map(l => {
+      const t = a.translations?.[l.code] || {};
+      return `<div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px">
+        <h3>${esc(l.native_name || l.name)} <span class="muted small">(${esc(l.code)})${l.is_default ? ' · default' : ''}</span></h3>
+        <div class="grid cols2">
+          <div class="field"><label>Name</label><input type="text" id="tr-${esc(l.code)}-name" value="${esc(t.name || '')}"></div>
+          <div class="field"><label>Short description</label><input type="text" id="tr-${esc(l.code)}-desc" value="${esc(t.description || '')}"></div>
+        </div></div>`;
+    }).join('')}
+    <button class="btn primary" onclick="saveTranslations()">💾 Save translations</button></div>`;
+}
+async function saveTranslations() {
+  const translations = {};
+  S.languages.forEach(l => {
+    const name = $(`#tr-${l.code}-name`)?.value, desc = $(`#tr-${l.code}-desc`)?.value;
+    if (name || desc) translations[l.code] = { ...(window.__AN.translations?.[l.code] || {}), name: name || '', description: desc || '' };
+  });
+  const r = await api('PUT', '/api/animals/' + window.__AN.id, { translations });
+  window.__AN = r; toast('Translations saved'); route();
+}
+function animalMediaHtml(a, langs) {
+  const pron = l => a.audio.find(x => x.type === 'pronunciation' && x.language === l.code);
+  const sounds = a.audio.filter(x => x.type === 'sound');
+  return `<div class="card">
+    <h2>🖼️ Photo gallery</h2>
+    <p class="muted small">First photo marked 🟢 is the cover shown in feeds. Reorder with ← →; the gallery is horizontal in the app.</p>
+    <div class="gallery" id="gallery">
+      ${a.photos.map((p, i) => `<div class="gitem ${p.is_cover ? 'cover' : ''}">
+        <img src="/media/photos/${esc(p.filename)}" alt="">
+        ${p.is_cover ? '<span class="cap">🟢 cover</span>' : ''}
+        <div class="gact">
+          <button class="btn" title="Move left" ${i === 0 ? 'disabled' : ''} onclick="movePhoto(${p.id},-1)">←</button>
+          <button class="btn" title="Move right" ${i === a.photos.length - 1 ? 'disabled' : ''} onclick="movePhoto(${p.id},1)">→</button>
+          ${p.is_cover ? '' : `<button class="btn primary" title="Set as cover" onclick="setCover(${p.id})">Cover</button>`}
+          <button class="btn danger" title="Delete photo" onclick="deletePhoto(${p.id})">🗑</button>
+        </div></div>`).join('') || '<p class="muted">No photos yet — upload the first one below.</p>'}
+    </div>
+    <div class="up-drop mt">
+      <input type="file" id="photo-input" multiple accept="image/*" style="display:none" onchange="uploadPhotos(this.files)">
+      <button class="btn primary" onclick="$('#photo-input').click()">＋ Upload photos</button>
+      <span class="muted small"> — multiple files OK (JPG, PNG, WebP, GIF, SVG). First upload becomes the cover automatically.</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🔊 Name pronunciations (per language)</h2>
+    <p class="muted small">Upload one clip per language — uploading again for the same language replaces it. Preview with ▶.</p>
+    ${langs.map(l => { const c = pron(l); return `
+      <div class="pv-audio-row" style="margin-bottom:8px">
+        <span style="width:110px"><b>${esc(l.native_name || l.name)}</b> <span class="muted small">${esc(l.code)}</span></span>
+        ${c ? `<audio controls preload="none" src="/media/audio/${esc(c.filename)}" style="height:34px"></audio>
+          <span class="muted small">${bytes(c.size)}</span>
+          <button class="btn danger sm" onclick="deleteAudio(${c.id})">🗑</button>`
+          : '<span class="muted small" style="flex:1">missing</span>'}
+        <input type="file" id="pron-${esc(l.code)}" accept="audio/*" style="display:none" onchange="uploadAudio('pronunciation','${esc(l.code)}',this.files[0])">
+        <button class="btn sm ghost" onclick="$('#pron-${esc(l.code)}').click()">${c ? 'Replace' : 'Upload'}</button>
+      </div>`; }).join('')}
+  </div>
+
+  <div class="card">
+    <h2>🐮 Animal sound</h2>
+    <p class="muted small">The real sound the animal makes (one clip, no language).</p>
+    ${sounds.length ? sounds.map(c => `
+      <div class="pv-audio-row">
+        <span class="play">▶</span><audio controls preload="none" src="/media/audio/${esc(c.filename)}" style="height:34px"></audio>
+        <span class="muted small">${bytes(c.size)}</span>
+        <button class="btn danger sm" onclick="deleteAudio(${c.id})">🗑</button>
+        <input type="file" id="sound-file" accept="audio/*" style="display:none" onchange="uploadAudio('sound','',this.files[0])">
+        <button class="btn sm ghost" onclick="$('#sound-file').click()">Replace</button>
+      </div>`).join('') : '<p class="muted">No animal sound yet.</p>'}
+    ${sounds.length ? '' : `<input type="file" id="sound-file" accept="audio/*" style="display:none" onchange="uploadAudio('sound','',this.files[0])">
+      <button class="btn primary" onclick="$('#sound-file').click()">＋ Upload sound</button>`}
+  </div>`;
+}
+async function reloadAnimal() { const a = await api('GET', '/api/animals/' + window.__AN.id); window.__AN = a; $('#tab-media').innerHTML = animalMediaHtml(a, S.languages); }
+async function uploadPhotos(files) {
+  const fd = new FormData();
+  for (const f of files) fd.append('photos', f);
+  toast('Uploading ' + files.length + ' photo(s)…');
+  try { await api('POST', `/api/media/animals/${window.__AN.id}/photos`, fd, true); toast('Photos uploaded'); await reloadAnimal(); }
+  catch (e) { toast(e.message, 'err'); }
+}
+async function movePhoto(id, dir) {
+  const ids = window.__AN.photos.map(p => p.id);
+  const i = ids.indexOf(id), j = i + dir;
+  if (j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  await api('POST', `/api/media/animals/${window.__AN.id}/photos/reorder`, { ids });
+  await reloadAnimal(); toast('Gallery order saved');
+}
+async function setCover(id) { await api('POST', `/api/media/photos/${id}/cover`); await reloadAnimal(); toast('Cover updated'); }
+async function deletePhoto(id) {
+  if (!confirm2('Delete this photo?')) return;
+  await api('DELETE', '/api/media/photos/' + id);
+  await reloadAnimal(); toast('Photo deleted');
+}
+async function uploadAudio(type, language, file) {
+  if (!file) return;
+  const fd = new FormData();
+  fd.append('type', type); if (language) fd.append('language', language); fd.append('file', file);
+  toast('Uploading audio…');
+  try { const r = await api('POST', `/api/media/animals/${window.__AN.id}/audio`, fd, true); toast(r.replaced ? 'Audio replaced' : 'Audio uploaded'); await reloadAnimal(); }
+  catch (e) { toast(e.message, 'err'); }
+}
+async function deleteAudio(id) {
+  if (!confirm2('Delete this audio clip?')) return;
+  await api('DELETE', '/api/media/audio/' + id);
+  await reloadAnimal(); toast('Audio deleted');
+}
+async function setAnimalStatus(id, status) {
+  try {
+    const r = await api('PATCH', `/api/animals/${id}/status`, { status });
+    toast(status === 'published' ? '🚀 Published — it is now in the app feed!' : 'Hidden from the app');
+    if (r.warnings?.length) openModal('Published with warnings', `<p>${r.warnings.map(w => '⚠️ ' + esc(w)).join('<br>')}</p>`);
+    route();
+  } catch (e) { toast(e.message, 'err'); }
+}
+async function deleteAnimal(id) {
+  if (!confirm2('Delete this animal with all its photos and audio? This cannot be undone.')) return;
+  await api('DELETE', '/api/animals/' + id);
+  toast('Animal deleted'); go('#/animals');
+}
+</script>
+<script>
+'use strict';
+/* ================= MEDIA LIBRARY ================= */
+ROUTES.media = {
+  title: 'Media library',
+  async render(el) {
+    el.innerHTML = `
+      <div class="toolbar">
+        <input type="search" id="ml-q" placeholder="Search by animal or original filename…" oninput="loadMedia()">
+        <select id="ml-kind" onchange="loadMedia()">
+          <option value="all">Photos + audio</option><option value="photos">Photos only</option><option value="audio">Audio only</option>
+        </select>
+        <span class="spacer"></span>
+        <span class="muted small" id="ml-usage"></span>
+      </div>
+      <div id="ml-body"></div>`;
+    await loadMedia();
+  }
+};
+async function loadMedia() {
+  const q = $('#ml-q')?.value || '', kind = $('#ml-kind')?.value || 'all';
+  const lib = await api('GET', `/api/media/library?kind=${kind}&q=${encodeURIComponent(q)}`);
+  const u = lib.usage_bytes;
+  $('#ml-usage').textContent = `Storage: photos ${bytes(u.photos)} · audio ${bytes(u.audio)} · branding ${bytes(u.branding)}`;
+  $('#ml-body').innerHTML = `
+    ${kind !== 'audio' ? `<div class="card"><h2>📷 Photos (${lib.photos.length})</h2>
+      <div class="media-grid">${lib.photos.slice(0, 120).map(p => `
+        <div class="mcell">
+          <img src="/media/photos/${esc(p.filename)}" alt="" loading="lazy">
+          <div class="mfoot"><b>${esc(p.animal_name)}</b>${p.is_cover ? ' <span class="pill">cover</span>' : ''}<br>
+            <a href="#/animal/${p.animal_id}">open animal →</a></div>
+        </div>`).join('') || '<p class="muted">No photos.</p>'}</div></div>` : ''}
+    ${kind !== 'photos' ? `<div class="card"><h2>🔊 Audio (${lib.audio.length})</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Animal</th><th>Type</th><th>Language</th><th>Clip</th><th>Size</th><th class="right"></th></tr></thead>
+        <tbody>${lib.audio.map(c => `<tr>
+          <td><a href="#/animal/${c.animal_id}"><b>${esc(c.animal_name)}</b></a></td>
+          <td>${c.type === 'sound' ? '🐮 animal sound' : '🗣️ pronunciation'}</td>
+          <td>${esc(c.language || '—')}</td>
+          <td><audio controls preload="none" src="/media/audio/${esc(c.filename)}" style="height:32px"></audio></td>
+          <td>${bytes(c.size)}</td>
+          <td class="right"><button class="btn danger sm" onclick="deleteAudioFromLibrary(${c.id})">🗑</button></td></tr>`).join('') || '<tr><td colspan="6"><p class="muted">No audio.</p></td></tr>'}</tbody>
+      </table></div></div>` : ''}`;
+}
+async function deleteAudioFromLibrary(id) {
+  if (!confirm2('Delete this audio clip?')) return;
+  await api('DELETE', '/api/media/audio/' + id); toast('Audio deleted'); loadMedia();
+}
+
+/* ================= FEED & DISCOVER ================= */
+let FEED_ANIMALS = [];
+ROUTES.feed = {
+  title: 'Feed & Discover',
+  async render(el) {
+    const [st, feedPreview, aotd, recs, animals] = await Promise.all([
+      api('GET', '/api/feed/settings'),
+      api('GET', '/api/feed/preview'),
+      api('GET', '/api/feed/aotd'),
+      api('GET', '/api/feed/recommendations'),
+      api('GET', '/api/animals?status=published'),
+    ]);
+    FEED_ANIMALS = animals;
+    const f = st.feed, as = st.aotd, rs = st.recommendations;
+    el.innerHTML = `
+      <div class="grid cols2">
+        <div class="card">
+          <h2>🧭 Home feed (vertical order)</h2>
+          <div class="field"><label>Mode</label>
+            <div class="check"><input type="radio" name="vm" id="vm-manual" value="manual" ${f.vertical_mode === 'manual' ? 'checked' : ''}><label for="vm-manual" style="margin:0">Manual — use the ↑↓ order from the Animals table</label></div>
+            <div class="check"><input type="radio" name="vm" id="vm-random" value="random" ${f.vertical_mode === 'random' ? 'checked' : ''}><label for="vm-random" style="margin:0">Random selection — shuffle and show N animals</label></div>
+            <div class="check"><input type="radio" name="vm" id="vm-newest" value="newest" ${f.vertical_mode === 'newest' ? 'checked' : ''}><label for="vm-newest" style="margin:0">Newest first</label></div>
+          </div>
+          <div class="field"><label>Random selection size <span id="rc-val">${f.random_count}</span></label>
+            <input type="range" id="f-random-count" min="1" max="40" value="${f.random_count}" oninput="$('#rc-val').textContent=this.value"></div>
+          <div class="field"><label>Photo order inside a gallery</label>
+            <select id="f-photo-order">${['manual', 'newest', 'random'].map(o => `<option ${f.photo_order === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>
+          <div class="field"><label>Discover layout</label>
+            <select id="f-discover">${['grid', 'stack'].map(o => `<option ${f.discover_layout === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>
+          <button class="btn primary" onclick="saveFeedSettings()">💾 Save feed settings</button>
+        </div>
+
+        <div class="card">
+          <h2>👀 Effective feed right now <span class="badge" style="margin-left:auto">${feedPreview.mode}</span></h2>
+          <p class="muted small">Exactly what the app Home screen shows (published animals only).</p>
+          <div class="table-wrap" style="max-height:340px;overflow:auto"><table>
+            <thead><tr><th>#</th><th>Animal</th><th>Category</th><th class="right"></th></tr></thead>
+            <tbody>${feedPreview.animals.map((a, i) => `<tr><td>${i + 1}</td>
+              <td>${a.cover_filename ? `<img class="cover" style="width:40px;height:32px" src="/media/photos/${esc(a.cover_filename)}">` : ''} <b>${esc(a.name)}</b></td>
+              <td class="muted">${esc(a.category_name)}</td>
+              <td class="right"><button class="btn sm ghost" onclick="openPreview('detail','${esc(a.slug)}')">📱</button></td></tr>`).join('') || '<tr><td colspan="4"><p class="muted">No published animals yet.</p></td></tr>'}</tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <div class="grid cols2 mt">
+        <div class="card">
+          <h2>⭐ Animal of the Day</h2>
+          <div class="field"><label>Strategy</label>
+            <select id="aotd-strategy">
+              <option value="auto" ${as.strategy === 'auto' ? 'selected' : ''}>Auto — pick a random animal every day</option>
+              <option value="manual_only" ${as.strategy === 'manual_only' ? 'selected' : ''}>Manual only — only scheduled dates show one</option>
+            </select></div>
+          <div class="field"><label>Auto pool</label>
+            <select id="aotd-source">
+              <option value="all_published" ${as.auto_source === 'all_published' ? 'selected' : ''}>All published animals</option>
+              <option value="featured" ${as.auto_source === 'featured' ? 'selected' : ''}>Featured (⭐) animals only</option>
+            </select></div>
+          <button class="btn primary" onclick="saveAotdSettings()">💾 Save strategy</button>
+          <h3 class="mt">Schedule specific dates</h3>
+          <div class="filters">
+            <input type="date" id="aotd-date" value="${new Date().toISOString().slice(0, 10)}">
+            <select id="aotd-animal">${animals.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select>
+            <button class="btn sm primary" onclick="addAotd()">＋ Schedule</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Date</th><th>Animal</th><th>Note</th><th class="right"></th></tr></thead>
+            <tbody>${aotd.schedule.map(s => `<tr>
+              <td class="nowrap"><b>${esc(s.date)}</b>${s.date === new Date().toISOString().slice(0, 10) ? ' <span class="pill">today</span>' : ''}</td>
+              <td>${esc(s.animal_name)}</td><td class="muted small">${esc(s.note || '')}</td>
+              <td class="right"><button class="btn sm danger" onclick="delAotd('${esc(s.date)}')">🗑</button></td></tr>`).join('') || '<tr><td colspan="4"><p class="muted">No scheduled dates — auto mode fills in.</p></td></tr>'}</tbody>
+          </table></div>
+        </div>
+
+        <div class="card">
+          <h2>🔗 Recommendations</h2>
+          <div class="field"><label>Mode</label>
+            <select id="rec-mode">
+              <option value="auto_same_category" ${rs.mode === 'auto_same_category' ? 'selected' : ''}>Auto — same category</option>
+              <option value="auto_random" ${rs.mode === 'auto_random' ? 'selected' : ''}>Auto — random</option>
+              <option value="manual" ${rs.mode === 'manual' ? 'selected' : ''}>Manual — pick pairs below</option>
+            </select></div>
+          <div class="field"><label>How many auto suggestions</label><input type="number" id="rec-count" min="1" max="10" value="${rs.auto_count}"></div>
+          <button class="btn primary" onclick="saveRecSettings()">💾 Save</button>
+          <h3 class="mt">Manual pairs</h3>
+          <div class="filters">
+            <select id="rec-from"><option value="">After viewing…</option>${animals.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select>
+            <select id="rec-to"><option value="">…recommend</option>${animals.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select>
+            <button class="btn sm primary" onclick="addRec()">＋ Add</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>After viewing</th><th>Recommend</th><th class="right"></th></tr></thead>
+            <tbody>${recs.manual.map(r => `<tr>
+              <td>${esc(r.animal_name)}</td><td>${esc(r.recommended_name)} <span class="muted small">· ${esc(r.recommended_category)}</span></td>
+              <td class="right"><button class="btn sm danger" onclick="delRec(${r.id})">🗑</button></td></tr>`).join('') || '<tr><td colspan="3"><p class="muted">No manual pairs (auto mode is active).</p></td></tr>'}</tbody>
+          </table></div>
+        </div>
+      </div>`;
+  }
+};
+async function saveFeedSettings() {
+  const feed = {
+    vertical_mode: $('input[name=vm]:checked').value,
+    random_count: Number($('#f-random-count').value),
+    photo_order: $('#f-photo-order').value,
+    discover_layout: $('#f-discover').value,
+  };
+  await api('PUT', '/api/feed/settings', { feed });
+  toast('Feed settings saved — the app updates immediately'); route();
+}
+async function saveAotdSettings() {
+  await api('PUT', '/api/feed/settings', { aotd: { strategy: $('#aotd-strategy').value, auto_source: $('#aotd-source').value } });
+  toast('Animal of the Day strategy saved'); route();
+}
+async function addAotd() {
+  const date = $('#aotd-date').value, animal_id = $('#aotd-animal').value;
+  if (!date) return toast('Pick a date', 'err');
+  await api('POST', '/api/feed/aotd', { date, animal_id: Number(animal_id) });
+  toast('Animal of the Day scheduled'); route();
+}
+async function delAotd(date) { await api('DELETE', '/api/feed/aotd/' + date); toast('Schedule entry removed'); route(); }
+async function saveRecSettings() {
+  await api('PUT', '/api/feed/settings', { recommendations: { mode: $('#rec-mode').value, auto_count: Number($('#rec-count').value) } });
+  toast('Recommendation settings saved'); route();
+}
+async function addRec() {
+  const from = $('#rec-from').value, to = $('#rec-to').value;
+  if (!from || !to) return toast('Pick both animals', 'err');
+  try { await api('POST', '/api/feed/recommendations', { animal_id: Number(from), recommended_id: Number(to) }); toast('Recommendation added'); route(); }
+  catch (e) { toast(e.message, 'err'); }
+}
+async function delRec(id) { await api('DELETE', '/api/feed/recommendations/' + id); toast('Removed'); route(); }
+</script>
+<script>
+'use strict';
+/* ================= ENGAGEMENT & SAFETY ================= */
+let ENG_S = null;
+ROUTES.engagement = {
+  title: 'Engagement & Safety',
+  async render(el) {
+    ENG_S = await api('GET', '/api/engagement/settings');
+    const [comments, reports, summary] = await Promise.all([
+      api('GET', '/api/engagement/comments?status=all'),
+      api('GET', '/api/engagement/reports?status=all'),
+      api('GET', '/api/engagement/summary'),
+    ]);
+    const chk = (key, label, hint) => `<div class="check"><input type="checkbox" id="es-${key}" ${ENG_S[key] ? 'checked' : ''}><span><b>${label}</b><br><span class="muted small">${hint}</span></span></div>`;
+    el.innerHTML = `
+      <div class="grid cols2">
+        <div class="card">
+          <h2>🛡️ Safety defaults</h2>
+          ${chk('comments_enabled', 'Comments ON', 'OFF by default for child safety — turn on only if moderators are ready')}
+          ${chk('comments_require_approval', 'Comments need approval', 'Nothing shows in the app until a moderator approves it')}
+          ${chk('likes_enabled', 'Likes', 'Kids can ❤️ animals')}
+          ${chk('bookmarks_enabled', 'Bookmarks / saved animals', 'Kids can save animals to My Animals')}
+          ${chk('sharing_enabled', 'Sharing', 'Share cards to family apps')}
+          ${chk('saved_filters_enabled', 'Saved filters', 'Kids can save search filters in Discover')}
+          <div class="field"><label>Blocked words (comma-separated, comments containing them are rejected)</label>
+            <input type="text" id="es-blocked_words" value="${esc(ENG_S.blocked_words)}" placeholder="badword1, badword2"></div>
+          <button class="btn primary" onclick="saveEngagement('safety')">💾 Save</button>
+        </div>
+        <div class="card">
+          <h2>👪 Parental controls & screen time</h2>
+          ${chk('parental_controls_enabled', 'Parental controls enabled', 'The app gates the “Grown-ups” area behind the PIN')}
+          <div class="grid cols2">
+            <div class="field"><label>Parental PIN</label><input type="text" id="es-parental_pin" value="${esc(ENG_S.parental_pin)}" maxlength="12" placeholder="e.g. 1234"></div>
+            <div class="field"><label>Screen time limit per day (minutes, 0 = none)</label><input type="number" id="es-screen_time_limit_minutes" min="0" max="600" value="${ENG_S.screen_time_limit_minutes}"></div>
+          </div>
+          <div class="grid cols2">
+            <div class="field"><label>Bedtime — stop showing content from</label><input type="time" id="es-bedtime_start" value="${esc(ENG_S.bedtime_start)}"></div>
+            <div class="field"><label>…until</label><input type="time" id="es-bedtime_end" value="${esc(ENG_S.bedtime_end)}"></div>
+          </div>
+          <div class="field"><label>Daily audio play limit (0 = unlimited)</label><input type="number" id="es-daily_audio_plays_limit" min="0" max="1000" value="${ENG_S.daily_audio_plays_limit}"></div>
+          <button class="btn primary" onclick="saveEngagement('parental')">💾 Save</button>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <h2>💬 Comment moderation <span class="badge" style="margin-left:auto">${summary.comments_pending} pending · comments ${summary.settings.comments_enabled ? 'ON' : 'OFF'}</span></h2>
+        <div class="filters">
+          <select id="cm-status" onchange="loadComments()">
+            <option value="pending">Pending approval</option><option value="approved">Approved</option>
+            <option value="hidden">Hidden</option><option value="rejected">Rejected</option><option value="all">All</option>
+          </select>
+          <input type="search" id="cm-q" placeholder="Search comments…" oninput="loadComments()">
+        </div>
+        <div id="cm-body"></div>
+      </div>
+
+      <div class="card">
+        <h2>🚩 Reports <span class="badge" style="margin-left:auto">${summary.reports_open} open</span></h2>
+        <div id="rp-body"></div>
+      </div>
+
+      <div class="grid cols2 mt">
+        <div class="card"><h2>❤️ Recent likes</h2>${summary.likes} total${recentTable(`/api/engagement/likes`, 'animal_name', 'created_at')}</div>
+        <div class="card"><h2>🔖 Recent saves</h2>${summary.bookmarks} total${recentTable(`/api/engagement/bookmarks`, 'animal_name', 'created_at')}</div>
+        <div class="card"><h2>🔎 Saved filters</h2>${summary.saved_filters} saved${recentTable(`/api/engagement/saved-filters`, 'name', 'created_at')}</div>
+        <div class="card"><h2>📤 Recent shares</h2>${summary.shares} total${recentTable(`/api/engagement/shares`, 'animal_name', 'channel')}</div>
+      </div>`;
+
+    loadComments(); loadReports();
+
+    function recentTable(url, col1, col2) {
+      return `<div data-recent="${esc(url)}" data-col1="${esc(col1)}" data-col2="${esc(col2)}" class="mt"><p class="muted small">loading…</p></div>`;
+    }
+    $$('#content [data-recent]').forEach(async div => {
+      const rows = await api('GET', div.dataset.recent).catch(() => []);
+      const c1 = div.dataset.col1, c2 = div.dataset.col2;
+      div.innerHTML = `<div class="table-wrap" style="max-height:220px;overflow:auto"><table><tbody>
+        ${rows.slice(0, 8).map(r => `<tr><td><b>${esc(r[c1] || '—')}</b></td><td class="muted small">${esc(r[c2] || '')}</td><td class="muted small nowrap">${esc((r.created_at || '').slice(0, 16))}</td></tr>`).join('') || '<tr><td><p class="muted">No data yet.</p></td></tr>'}
+      </tbody></table></div>`;
+    });
+  }
+};
+async function saveEngagement(section) {
+  const body = {};
+  if (section === 'safety') {
+    ['comments_enabled', 'comments_require_approval', 'likes_enabled', 'bookmarks_enabled', 'sharing_enabled', 'saved_filters_enabled'].forEach(k => body[k] = $(`#es-${k}`).checked);
+    body.blocked_words = $('#es-blocked_words').value;
+  } else {
+    ['parental_controls_enabled'].forEach(k => body[k] = $(`#es-${k}`).checked);
+    ['parental_pin', 'screen_time_limit_minutes', 'bedtime_start', 'bedtime_end', 'daily_audio_plays_limit'].forEach(k => body[k] = $(`#es-${k}`).value);
+  }
+  await api('PUT', '/api/engagement/settings', body);
+  toast('Saved — the app picks this up on next launch'); route();
+}
+async function loadComments() {
+  const status = $('#cm-status').value, q = $('#cm-q').value;
+  const data = await api('GET', `/api/engagement/comments?status=${status}&q=${encodeURIComponent(q)}`);
+  $('#cm-body').innerHTML = `<div class="table-wrap"><table>
+    <thead><tr><th>When</th><th>Author</th><th>On animal</th><th>Comment</th><th>Status</th><th class="right">Actions</th></tr></thead>
+    <tbody>${data.comments.map(c => `<tr>
+      <td class="muted small nowrap">${esc(c.created_at.slice(0, 16))}</td><td>${esc(c.author_name)}</td><td>${esc(c.animal_name)}</td>
+      <td>${esc(c.body)}</td><td><span class="status ${esc(c.status)}">${esc(c.status)}</span></td>
+      <td><div class="row-actions">
+        ${c.status !== 'approved' ? `<button class="btn sm primary" onclick="moderate(${c.id},'approve')">✓ Approve</button>` : ''}
+        ${c.status !== 'hidden' ? `<button class="btn sm warn" onclick="moderate(${c.id},'hide')">🙈 Hide</button>` : ''}
+        <button class="btn sm danger" onclick="moderate(${c.id},'reject')">✕ Reject</button>
+        <button class="btn sm danger" onclick="deleteComment(${c.id})">🗑</button>
+      </div></td></tr>`).join('') || '<tr><td colspan="6"><p class="muted">Nothing here. 🎉</p></td></tr>'}</tbody></table></div>`;
+}
+async function moderate(id, action) { await api('POST', `/api/engagement/comments/${id}/moderate`, { action }); toast('Moderated: ' + action); loadComments(); refreshBadges(); }
+async function deleteComment(id) { if (!confirm2('Delete this comment permanently?')) return; await api('DELETE', `/api/engagement/comments/${id}`); toast('Deleted'); loadComments(); }
+async function loadReports() {
+  const data = await api('GET', '/api/engagement/reports?status=all');
+  $('#rp-body').innerHTML = `<div class="table-wrap"><table>
+    <thead><tr><th>When</th><th>Reason</th><th>Details</th><th>Animal</th><th>Status</th><th class="right">Actions</th></tr></thead>
+    <tbody>${data.reports.map(r => `<tr>
+      <td class="muted small nowrap">${esc(r.created_at.slice(0, 16))}</td><td><b>${esc(r.reason)}</b></td>
+      <td class="muted small">${esc(r.details || '')}${r.comment_body ? `<br>comment: “${esc(r.comment_body)}”` : ''}</td>
+      <td>${esc(r.animal_name || '—')}</td><td><span class="status ${esc(r.status)}">${esc(r.status)}</span></td>
+      <td><div class="row-actions">
+        ${r.status === 'open' ? `<button class="btn sm primary" onclick="resolveReport(${r.id},'resolved')">✓ Resolve</button>
+        <button class="btn sm ghost" onclick="resolveReport(${r.id},'dismissed')">Dismiss</button>` : ''}
+      </div></td></tr>`).join('') || '<tr><td colspan="6"><p class="muted">No reports. 🎉</p></td></tr>'}</tbody></table></div>`;
+}
+async function resolveReport(id, status) { await api('POST', `/api/engagement/reports/${id}/resolve`, { status }); toast('Report ' + status); loadReports(); refreshBadges(); }
+
+/* ================= APPEARANCE & BRANDING ================= */
+ROUTES.appearance = {
+  title: 'Appearance & Branding',
+  async render(el) {
+    const a = await api('GET', '/api/content/appearance');
+    const NAVI = [['home', '🏠', 'Home'], ['discover', '🔍', 'Discover'], ['categories', '🗂️', 'Categories'], ['collection', '🔖', 'My Animals'], ['more', '⚙️', 'More']];
+    const nav = JSON.parse(a.nav_items || '[]');
+    el.innerHTML = `
+      <div class="grid cols2">
+        <div class="card">
+          <h2>🐾 Logo & splash artwork</h2>
+          <div class="grid cols2">
+            <div class="field"><label>Paw logo</label>
+              <div style="display:flex;gap:10px;align-items:center">
+                ${a.logo_path ? `<img src="${esc(a.logo_path)}" style="width:56px;height:56px;border-radius:12px;background:#F4EFE3;object-fit:contain">` : '<span class="muted">none</span>'}
+                <input type="file" id="logo-file" accept="image/*" style="display:none" onchange="uploadBranding('logo',this.files[0])">
+                <button class="btn sm ghost" onclick="$('#logo-file').click()">${a.logo_path ? 'Replace' : 'Upload'}</button>
+                ${a.logo_path ? `<button class="btn sm danger" onclick="deleteBranding('logo')">🗑</button>` : ''}
+              </div></div>
+            <div class="field"><label>Splash artwork (portrait)</label>
+              <div style="display:flex;gap:10px;align-items:center">
+                ${a.splash_path ? `<img src="${esc(a.splash_path)}" style="width:44px;height:72px;border-radius:10px;background:#F4EFE3;object-fit:cover">` : '<span class="muted">none</span>'}
+                <input type="file" id="splash-file" accept="image/*" style="display:none" onchange="uploadBranding('splash',this.files[0])">
+                <button class="btn sm ghost" onclick="$('#splash-file').click()">${a.splash_path ? 'Replace' : 'Upload'}</button>
+                ${a.splash_path ? `<button class="btn sm danger" onclick="deleteBranding('splash')">🗑</button>` : ''}
+              </div></div>
+          </div>
+          <div class="field"><label>App name</label><input type="text" id="ap-name" value="${esc(a.app_name)}"></div>
+          <div class="field"><label>Font family</label><select id="ap-font">
+            ${['rounded', 'friendly', 'classic', 'playful'].map(f => `<option ${a.font_family === f ? 'selected' : ''}>${f}</option>`).join('')}</select></div>
+          <div class="check"><input type="checkbox" id="ap-dark" ${a.dark_mode_support ? 'checked' : ''}><span><b>Dark mode support</b><br><span class="muted small">App may show a dark variant</span></span></div>
+        </div>
+        <div class="card">
+          <h2>🎨 Colors</h2>
+          <div class="color-row">
+            <label>Primary<button disabled style="display:none"></button><input type="color" id="ap-primary" value="${esc(a.primary_color)}" oninput="liveColors()"></label>
+            <label>Secondary<input type="color" id="ap-secondary" value="${esc(a.secondary_color)}" oninput="liveColors()"></label>
+            <label>Accent<input type="color" id="ap-accent" value="${esc(a.accent_color)}" oninput="liveColors()"></label>
+            <label>Background<input type="color" id="ap-background" value="${esc(a.background_color)}" oninput="liveColors()"></label>
+            <label>Text<input type="color" id="ap-text" value="${esc(a.text_color)}" oninput="liveColors()"></label>
+          </div>
+          <div class="mt" style="border-radius:16px;padding:16px;background:var(--pc-bg,#FFF9EF);color:var(--pc-text,#2B2B2B);box-shadow:var(--shadow)" id="color-demo">
+            <b style="color:var(--pc-primary,#3EC27F)">Preview: names in primary</b>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button disabled style="background:var(--pc-primary,#3EC27F);color:#fff;border-radius:99px;padding:7px 14px;border:none">Play 🔊</button>
+              <button disabled style="background:var(--pc-secondary,#FFC94D);color:#5c4a00;border-radius:99px;padding:7px 14px;border:none">Save 🔖</button>
+              <button disabled style="background:var(--pc-accent,#5BA8F5);color:#fff;border-radius:99px;padding:7px 14px;border:none">Discover 🔍</button>
+            </div>
+          </div>
+          <button class="btn primary mt" onclick="saveAppearance()">💾 Save appearance</button>
+        </div>
+      </div>
+      <div class="card mt">
+        <h2>🧭 Bottom navigation (order = position in the app)</h2>
+        <div id="nav-items">${nav.map(k => navRow(k)).join('')}</div>
+        <div class="filters mt">
+          <select id="nav-add">
+            ${NAVI.filter(n => !nav.includes(n[0])).map(n => `<option value="${n[0]}">${n[1]} ${n[2]}</option>`).join('') || '<option value="">— all used —</option>'}
+          </select>
+          <button class="btn sm primary" onclick="navAdd()">＋ Add tab</button>
+          <span class="spacer" style="flex:1"></span>
+          <button class="btn primary" onclick="saveAppearance()">💾 Save appearance</button>
+        </div>
+        <p class="muted small">Home and Discover tabs power the Feed &amp; Discover screens; hiding “My Animals” also hides likes/bookmarks entry.</p>
+      </div>`;
+    function navRow(k) {
+      const meta = NAVI.find(n => n[0] === k) || [k, '⚙️', k];
+      return `<div class="pv-audio-row" data-navitem="${esc(k)}">
+        <span class="muted small" style="cursor:row-resize">⠿</span>
+        <b>${meta[1]} ${meta[2]}</b> <span class="muted small">${esc(k)}</span>
+        <span style="flex:1"></span>
+        <button class="btn sm ghost" onclick="navMove('${esc(k)}',-1)">↑</button>
+        <button class="btn sm ghost" onclick="navMove('${esc(k)}',1)">↓</button>
+        <button class="btn sm danger" onclick="navRemove('${esc(k)}')">✕</button></div>`;
+    }
+    window.__NAVI = NAVI;
+  }
+};
+function liveColors() {
+  const demo = $('#color-demo');
+  demo.style.setProperty('--pc-primary', $('#ap-primary').value);
+  demo.style.setProperty('--pc-secondary', $('#ap-secondary').value);
+  demo.style.setProperty('--pc-accent', $('#ap-accent').value);
+  demo.style.setProperty('--pc-bg', $('#ap-background').value);
+  demo.style.setProperty('--pc-text', $('#ap-text').value);
+}
+function navOrder() { return $$('#nav-items [data-navitem]').map(d => d.dataset.navitem); }
+function navAdd() { const k = $('#nav-add').value; if (!k) return; $('#nav-items').insertAdjacentHTML('beforeend', `<div class="pv-audio-row" data-navitem="${esc(k)}"><span class="muted small">⠿</span><b>${esc(k)}</b><span style="flex:1"></span><button class="btn sm ghost" onclick="navMove('${esc(k)}',-1)">↑</button><button class="btn sm ghost" onclick="navMove('${esc(k)}',1)">↓</button><button class="btn sm danger" onclick="navRemove('${esc(k)}')">✕</button></div>`); }
+function navRemove(k) { $(`#nav-items [data-navitem="${k}"]`)?.remove(); }
+function navMove(k, dir) {
+  const rows = $$('#nav-items [data-navitem]');
+  const i = rows.findIndex(r => r.dataset.navitem === k), j = i + dir;
+  if (j < 0 || j >= rows.length) return;
+  rows[j].parentNode.insertBefore(rows[i], dir > 0 ? rows[j].nextSibling : rows[j]);
+}
+async function saveAppearance() {
+  try {
+    await api('PUT', '/api/content/appearance', {
+      app_name: $('#ap-name').value, font_family: $('#ap-font').value, dark_mode_support: $('#ap-dark').checked,
+      primary_color: $('#ap-primary').value, secondary_color: $('#ap-secondary').value, accent_color: $('#ap-accent').value,
+      background_color: $('#ap-background').value, text_color: $('#ap-text').value,
+      nav_items: navOrder(),
+    });
+    toast('Appearance saved — the app re-brands on next launch'); route();
+  } catch (e) { toast(e.message, 'err'); }
+}
+async function uploadBranding(what, file) {
+  if (!file) return;
+  const fd = new FormData(); fd.append('file', file);
+  try { await api('POST', `/api/content/upload/${what}`, fd, true); toast((what === 'logo' ? 'Logo' : 'Splash') + ' updated'); route(); }
+  catch (e) { toast(e.message, 'err'); }
+}
+async function deleteBranding(what) { await api('DELETE', `/api/content/upload/${what}`); toast('Removed'); route(); }
+
+/* ================= APP SCREENS (the six screens) ================= */
+const SCREEN_META = {
+  home: { ico: '🏠', name: 'Home / Feed', desc: 'Vertical list of animals + Animal of the Day' },
+  discover: { ico: '🔍', name: 'Discover', desc: 'Random discovery grid with filters' },
+  categories: { ico: '🗂️', name: 'Categories', desc: 'Animal families browser' },
+  detail: { ico: '🖼️', name: 'Animal detail', desc: 'Gallery, audio, facts, like/save/share' },
+  collection: { ico: '🔖', name: 'My Animals', desc: 'Liked and bookmarked animals' },
+  more: { ico: '⚙️', name: 'More', desc: 'Language, sound, parents area, help & privacy' },
+};
+ROUTES.screens = {
+  title: 'App Screens',
+  async render(el) {
+    const screens = await api('GET', '/api/content/screens');
+    window.__SCR_CFG = {};
+    el.innerHTML = `<p class="muted small">Every text, toggle and layout option of the six app screens — no code needed. Changes go live immediately via the app API.</p>
+      ${screens.map(s => {
+        const meta = SCREEN_META[s.screen_key] || { ico: '📱', name: s.screen_key, desc: '' };
+        let config = {};
+        try { config = JSON.parse(s.config || '{}'); } catch {}
+        window.__SCR_CFG[s.screen_key] = config;
+        return `<div class="card">
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <span style="font-size:30px">${meta.ico}</span>
+            <div style="flex:1;min-width:200px"><h2>${esc(meta.name)} <span class="muted small">${esc(s.screen_key)}</span></h2>
+              <p class="muted small">${esc(meta.desc)}</p></div>
+            <span class="status ${s.enabled ? 'published' : 'draft'}">${s.enabled ? 'enabled' : 'disabled'}</span>
+            <button class="btn ghost sm" onclick="openPreview('${esc(s.screen_key)}')">📱 Preview</button>
+            <button class="btn primary sm" onclick="toggleScreen('${esc(s.screen_key)}', ${s.enabled ? 0 : 1})">${s.enabled ? 'Disable screen' : 'Enable screen'}</button>
+          </div>
+          <div class="grid cols2 mt">
+            <div class="field"><label>Title</label><input type="text" id="sc-${esc(s.screen_key)}-title" value="${esc(s.title)}"></div>
+            <div class="field"><label>Subtitle</label><input type="text" id="sc-${esc(s.screen_key)}-subtitle" value="${esc(s.subtitle)}"></div>
+          </div>
+          ${Object.keys(config).length ? `<div class="field"><label>Layout options</label>
+            <div class="permlist">${Object.entries(config).map(([k, v]) => typeof v === 'boolean' ? `
+              <div class="check"><input type="checkbox" id="cfg-${esc(s.screen_key)}-${esc(k)}" ${v ? 'checked' : ''} data-cfg="${esc(s.screen_key)}" data-key="${esc(k)}"><span class="small">${esc(k.replace(/_/g, ' '))}</span></div>`
+              : `<div class="check"><span class="small">${esc(k)}: <input type="number" value="${esc(v)}" style="width:70px;padding:2px 6px" data-cfg="${esc(s.screen_key)}" data-key="${esc(k)}" data-num="1"></span></div>`).join('')}</div></div>` : ''}
+          <button class="btn primary sm" onclick="saveScreen('${esc(s.screen_key)}')">💾 Save “${esc(meta.name)}”</button>
+        </div>`;
+      }).join('')}`;
+  }
+};
+async function toggleScreen(key, enabled) { await api('PUT', `/api/content/screens/${key}`, { enabled: !!enabled }); toast(`${key} ${enabled ? 'enabled' : 'disabled'}`); route(); }
+async function saveScreen(key) {
+  const body = { title: $(`#sc-${key}-title`).value, subtitle: $(`#sc-${key}-subtitle`).value };
+  const cfgInputs = $$(`[data-cfg="${key}"]`);
+  if (cfgInputs.length) {
+    const config = { ...(window.__SCR_CFG?.[key] || {}) }; // keep values without inputs (arrays, strings…)
+    cfgInputs.forEach(inp => { config[inp.dataset.key] = inp.dataset.num ? Number(inp.value) : inp.checked; });
+    body.config = config;
+  }
+  try { await api('PUT', `/api/content/screens/${key}`, body); toast('Screen saved'); route(); }
+  catch (e) { toast(e.message, 'err'); }
+}
+</script>
+<script>
+'use strict';
+/* ================= LANGUAGES & SOUND ================= */
+ROUTES.languages = {
+  title: 'Languages & Sound',
+  async render(el) {
+    const [langs, sound] = await Promise.all([api('GET', '/api/content/languages'), api('GET', '/api/content/sound')]);
+    el.innerHTML = `
+      <div class="grid cols2">
+        <div class="card">
+          <h2>🌍 Languages</h2>
+          <p class="muted small">The default language is what the app uses first; translations and pronunciations key off these codes.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Code</th><th>Name</th><th>Default</th><th>Enabled</th><th class="right"></th></tr></thead>
+            <tbody>${langs.map(l => `<tr>
+              <td><b>${esc(l.code)}</b></td><td>${esc(l.name)} ${l.native_name && l.native_name !== l.name ? `<span class="muted small">· ${esc(l.native_name)}</span>` : ''}</td>
+              <td>${l.is_default ? '<span class="pill">default</span>' : `<button class="btn sm ghost" onclick="setDefaultLang(${l.id})">Make default</button>`}</td>
+              <td><input type="checkbox" ${l.enabled ? 'checked' : ''} onchange="toggleLang(${l.id}, this.checked)"></td>
+              <td class="right">${l.is_default ? '' : `<button class="btn sm danger" onclick="deleteLang(${l.id})">🗑</button>`}</td></tr>`).join('')}</tbody>
+          </table></div>
+          <h3 class="mt">Add language</h3>
+          <div class="filters">
+            <input type="text" id="lang-code" placeholder="code (e.g. pt, sv, pt-br)" style="width:180px">
+            <input type="text" id="lang-name" placeholder="Name (e.g. Portuguese)">
+            <button class="btn sm primary" onclick="addLanguage()">＋ Add</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>🔊 Sound defaults</h2>
+          <div class="check"><input type="checkbox" id="snd-pron" ${sound.pronunciation_enabled ? 'checked' : ''}><span><b>Name pronunciations</b><br><span class="muted small">Play the recorded name on tap</span></span></div>
+          <div class="check"><input type="checkbox" id="snd-sounds" ${sound.animal_sounds_enabled ? 'checked' : ''}><span><b>Animal sounds</b><br><span class="muted small">The real sound each animal makes</span></span></div>
+          <div class="check"><input type="checkbox" id="snd-auto" ${sound.autoplay_audio ? 'checked' : ''}><span><b>Autoplay on open</b><br><span class="muted small">Start pronunciation when a detail screen opens</span></span></div>
+          <div class="field mt"><label>Default volume: <span id="snd-vol-val">${sound.default_volume}</span>%</label>
+            <input type="range" id="snd-vol" min="0" max="100" value="${sound.default_volume}" oninput="$('#snd-vol-val').textContent=this.value"></div>
+          <div class="field"><label>Fallback language (when a pronunciation is missing in the kid’s language)</label>
+            <select id="snd-fallback">${langs.map(l => `<option value="${esc(l.code)}" ${sound.fallback_language === l.code ? 'selected' : ''}>${esc(l.name)} (${esc(l.code)})</option>`).join('')}</select></div>
+          <button class="btn primary" onclick="saveSound()">💾 Save sound defaults</button>
+        </div>
+      </div>`;
+  }
+};
+async function setDefaultLang(id) { await api('PUT', `/api/content/languages/${id}`, { is_default: true }); toast('Default language changed'); route(); }
+async function toggleLang(id, on) { await api('PUT', `/api/content/languages/${id}`, { enabled: on }); toast(on ? 'Language enabled' : 'Language disabled'); }
+async function deleteLang(id) { if (!confirm2('Remove this language?')) return; try { await api('DELETE', `/api/content/languages/${id}`); toast('Language removed'); route(); } catch (e) { toast(e.message, 'err'); } }
+async function addLanguage() {
+  try {
+    await api('POST', '/api/content/languages', { code: $('#lang-code').value.trim(), name: $('#lang-name').value.trim() });
+    toast('Language added'); route();
+  } catch (e) { toast(e.message, 'err'); }
+}
+async function saveSound() {
+  await api('PUT', '/api/content/sound', {
+    pronunciation_enabled: $('#snd-pron').checked, animal_sounds_enabled: $('#snd-sounds').checked,
+    autoplay_audio: $('#snd-auto').checked, default_volume: Number($('#snd-vol').value), fallback_language: $('#snd-fallback').value,
+  });
+  toast('Sound defaults saved');
+}
+
+/* ================= NOTIFICATIONS ================= */
+ROUTES.notifications = {
+  title: 'Notifications',
+  async render(el) {
+    const rows = await api('GET', '/api/content/notifications');
+    el.innerHTML = `
+      <div class="toolbar"><button class="btn primary" onclick="notifForm()">＋ New notification</button>
+        <span class="muted small">Draft → schedule → the app delivery service sends it (see README, mobile integration).</span></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Title</th><th>Type</th><th>Scheduled</th><th>Status</th><th class="right">Actions</th></tr></thead>
+        <tbody>${rows.map(n => `<tr>
+          <td><b>${esc(n.title)}</b><br><span class="muted small">${esc(n.body)}</span></td>
+          <td><span class="pill">${esc(n.type)}</span></td>
+          <td class="muted small nowrap">${esc(n.scheduled_at || '—')}</td>
+          <td><span class="status ${n.status === 'sent' ? 'approved' : n.status === 'cancelled' ? 'rejected' : 'pending'}">${esc(n.status)}</span></td>
+          <td><div class="row-actions">
+            <button class="btn sm ghost" onclick="notifForm(${n.id})">Edit</button>
+            ${n.status === 'draft' ? `<button class="btn sm primary" onclick="notifStatus(${n.id},'scheduled')">Schedule</button>` : ''}
+            ${n.status === 'scheduled' ? `<button class="btn sm warn" onclick="notifStatus(${n.id},'cancelled')">Cancel</button>` : ''}
+            ${n.status !== 'sent' ? `<button class="btn sm ghost" onclick="notifStatus(${n.id},'sent')">Mark sent</button>` : ''}
+            <button class="btn sm danger" onclick="notifDelete(${n.id})">🗑</button>
+          </div></td></tr>`).join('') || '<tr><td colspan="5"><p class="muted">No notifications yet.</p></td></tr>'}</tbody>
+      </table></div>`;
+  }
+};
+async function notifForm(id) {
+  const n = id ? (await api('GET', '/api/content/notifications')).find(x => x.id === id) : { title: '', body: '', type: 'general', scheduled_at: '', status: 'draft' };
+  openModal(id ? 'Edit notification' : 'New notification', `
+    <div class="field"><label>Title *</label><input type="text" id="n-title" value="${esc(n.title)}"></div>
+    <div class="field"><label>Body</label><textarea id="n-body">${esc(n.body)}</textarea></div>
+    <div class="grid cols2">
+      <div class="field"><label>Type</label><select id="n-type">${['general', 'aotd', 'new_content'].map(t => `<option ${n.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div class="field"><label>Schedule at (optional)</label><input type="datetime-local" id="n-when" value="${esc((n.scheduled_at || '').slice(0, 16))}"></div>
+    </div>`);
+  const foot = document.createElement('div'); foot.className = 'mfoot';
+  foot.innerHTML = `<button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="n-save">Save</button>`;
+  $('#modal-root .modal').appendChild(foot);
+  $('#n-save').onclick = async () => {
+    const body = { title: $('#n-title').value.trim(), body: $('#n-body').value, type: $('#n-type').value, scheduled_at: $('#n-when').value ? $('#n-when').value.replace('T', ' ') + ':00' : null };
+    try {
+      if (id) await api('PUT', `/api/content/notifications/${id}`, body);
+      else await api('POST', '/api/content/notifications', body);
+      closeModal(); toast('Notification saved'); route();
+    } catch (e) { toast(e.message, 'err'); }
+  };
+}
+async function notifStatus(id, status) { await api('PUT', `/api/content/notifications/${id}`, { status }); toast('Marked as ' + status); route(); }
+async function notifDelete(id) { if (!confirm2('Delete this notification?')) return; await api('DELETE', `/api/content/notifications/${id}`); route(); }
+
+/* ================= HELP & PRIVACY PAGES ================= */
+ROUTES.pages = {
+  title: 'Help & Privacy',
+  async render(el) {
+    const pages = await api('GET', '/api/content/pages');
+    el.innerHTML = pages.map(p => `
+      <div class="card">
+        <h2>${p.slug === 'help' ? '❓ Help & FAQ' : '🔒 Privacy Policy'} <span class="muted small">/api/app bootstrap · updated ${esc(p.updated_at)}</span></h2>
+        <div class="field"><label>Page title</label><input type="text" id="page-${esc(p.slug)}-title" value="${esc(p.title)}"></div>
+        <div class="field"><label>Body (plain text with line breaks)</label>
+          <textarea id="page-${esc(p.slug)}-body" style="min-height:180px">${esc(p.body)}</textarea></div>
+        <button class="btn primary" onclick="savePage('${esc(p.slug)}')">💾 Save ${esc(p.slug)} page</button>
+      </div>`).join('');
+  }
+};
+async function savePage(slug) {
+  await api('PUT', `/api/content/pages/${slug}`, { title: $(`#page-${slug}-title`).value, body: $(`#page-${slug}-body`).value });
+  toast('Page saved — app shows it in “More”');
+}
+
+/* ================= USERS & ROLES ================= */
+ROUTES.users = {
+  title: 'Users & Roles',
+  async render(el) {
+    const [users, roles] = await Promise.all([api('GET', '/api/admin/users'), api('GET', '/api/admin/roles')]);
+    const permRows = Object.entries(roles).map(([role, perms]) => `
+      <tr><td><b>${esc(role)}</b></td><td>${perms.map(p => `<span class="pill">${esc(p === '*' ? 'everything' : p)}</span>`).join('')}</td></tr>`).join('');
+    el.innerHTML = `
+      <div class="toolbar"><button class="btn primary" onclick="userForm()">＋ New admin user</button></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Last login</th><th class="right">Actions</th></tr></thead>
+        <tbody>${users.map(u => `<tr>
+          <td><div style="display:flex;gap:10px;align-items:center"><div class="avatar" style="width:32px;height:32px;font-size:.8rem">${esc((u.display_name || u.username)[0].toUpperCase())}</div>
+            <span><b>${esc(u.display_name || u.username)}</b><br><span class="muted small">${esc(u.username)}${u.email ? ' · ' + esc(u.email) : ''}</span></span></div></td>
+          <td><select onchange="userRole(${u.id}, this.value)" ${u.id === S.user.id ? 'disabled title="You cannot change your own role"' : ''}>
+            ${['admin', 'editor', 'viewer'].map(r => `<option ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}</select></td>
+          <td><input type="checkbox" ${u.active ? 'checked' : ''} ${u.id === S.user.id ? 'disabled' : ''} onchange="userActive(${u.id}, this.checked)"></td>
+          <td class="muted small nowrap">${esc(u.last_login || 'never')}</td>
+          <td><div class="row-actions">
+            <button class="btn sm ghost" onclick="userForm(${u.id})">Edit</button>
+            <button class="btn sm warn" onclick="resetPassword(${u.id})">🔑 Reset password</button>
+            ${u.id !== S.user.id ? `<button class="btn sm danger" onclick="userDelete(${u.id})">🗑</button>` : ''}
+          </div></td></tr>`).join('')}</tbody>
+      </table></div>
+      <div class="card mt"><h2>🔐 Role permissions</h2>
+        <div class="table-wrap"><table><thead><tr><th>Role</th><th>Can access</th></tr></thead><tbody>${permRows}</tbody></table></div>
+        <p class="muted small mt">Viewers are read-only everywhere; editors manage content, media, feed, engagement, appearance and screens but not users.</p></div>
+      <div class="card"><h2>🔑 My password</h2>
+        <div class="grid cols2">
+          <div class="field"><label>Current password</label><input type="password" id="pw-cur"></div>
+          <div class="field"><label>New password (min 8 chars)</label><input type="password" id="pw-new"></div>
+        </div>
+        <button class="btn primary" onclick="changeMyPassword()">Change my password</button></div>`;
+  }
+};
+async function userForm(id) {
+  const u = id ? (await api('GET', '/api/admin/users')).find(x => x.id === id) : { username: '', display_name: '', email: '', role: 'editor' };
+  openModal(id ? 'Edit user' : 'New admin user', `
+    ${id ? '' : `<div class="field"><label>Username *</label><input type="text" id="u-username" value="${esc(u.username)}"></div>`}
+    <div class="field"><label>Display name</label><input type="text" id="u-display" value="${esc(u.display_name)}"></div>
+    <div class="field"><label>Email</label><input type="text" id="u-email" value="${esc(u.email || '')}"></div>
+    ${id ? '' : `<div class="field"><label>Password * (min 8 chars)</label><input type="password" id="u-pass"></div>`}`);
+  const foot = document.createElement('div'); foot.className = 'mfoot';
+  foot.innerHTML = `<button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="u-save">Save</button>`;
+  $('#modal-root .modal').appendChild(foot);
+  $('#u-save').onclick = async () => {
+    try {
+      const body = { display_name: $('#u-display').value, email: $('#u-email').value };
+      if (!id) { body.username = $('#u-username').value.trim(); body.password = $('#u-pass').value; body.role = 'editor'; }
+      if (id) await api('PUT', `/api/admin/users/${id}`, body);
+      else await api('POST', '/api/admin/users', body);
+      closeModal(); toast('User saved'); route();
+    } catch (e) { toast(e.message, 'err'); }
+  };
+}
+async function userRole(id, role) { try { await api('PUT', `/api/admin/users/${id}`, { role }); toast('Role updated'); } catch (e) { toast(e.message, 'err'); route(); } }
+async function userActive(id, active) { try { await api('PUT', `/api/admin/users/${id}`, { active }); toast(active ? 'User activated' : 'User deactivated (sessions revoked)'); } catch (e) { toast(e.message, 'err'); route(); } }
+async function userDelete(id) { if (!confirm2('Delete this user?')) return; try { await api('DELETE', `/api/admin/users/${id}`); toast('User deleted'); route(); } catch (e) { toast(e.message, 'err'); } }
+async function resetPassword(id) {
+  const pw = prompt('New password (min 8 chars):');
+  if (!pw) return;
+  try { await api('PUT', `/api/admin/users/${id}/password`, { password: pw }); toast('Password reset — their sessions were logged out'); }
+  catch (e) { toast(e.message, 'err'); }
+}
+async function changeMyPassword() {
+  try {
+    await api('PUT', '/api/admin/me/password', { current: $('#pw-cur').value, next: $('#pw-new').value });
+    toast('Password changed');
+    $('#pw-cur').value = ''; $('#pw-new').value = '';
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+/* ================= AUDIT LOG ================= */
+ROUTES.audit = {
+  title: 'Audit log',
+  async render(el) {
+    el.innerHTML = `
+      <div class="toolbar">
+        <input type="search" id="au-q" placeholder="Search user, action, details…" oninput="loadAudit()">
+        <select id="au-action" onchange="loadAudit()"><option value="">All actions</option></select>
+        <span class="spacer"></span>
+        <a class="btn ghost" href="/api/export/audit?token=${encodeURIComponent(S.token)}" download>⬇ Export CSV</a>
+      </div>
+      <div id="au-body"></div>`;
+    const data = await api('GET', '/api/admin/audit');
+    $('#au-action').innerHTML = '<option value="">All actions</option>' + data.distinct_actions.map(a => `<option>${esc(a)}</option>`).join('');
+    loadAudit();
+  }
+};
+async function loadAudit() {
+  const q = $('#au-q')?.value || '', action = $('#au-action')?.value || '';
+  const data = await api('GET', `/api/admin/audit?q=${encodeURIComponent(q)}${action ? '&action=' + encodeURIComponent(action) : ''}`);
+  $('#au-body').innerHTML = `<div class="table-wrap"><table>
+    <thead><tr><th>When</th><th>User</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead>
+    <tbody>${data.entries.map(e => `<tr>
+      <td class="muted small nowrap">${esc(e.created_at.slice(0, 19))}</td><td><b>${esc(e.username)}</b></td>
+      <td><span class="pill">${esc(e.action)}</span></td>
+      <td class="muted small">${esc(e.entity_type)} ${esc(e.entity_id)}</td>
+      <td class="muted small" style="max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.details)}</td></tr>`).join('') || '<tr><td colspan="5"><p class="muted">No entries.</p></td></tr>'}</tbody>
+  </table></div>`;
+}
+
+/* ================= PHONE PREVIEW ================= */
+let PV_DATA = null, PV_SCREEN = 'home', PV_SLUG = null;
+async function openPreview(screen, slug) {
+  $('#preview').classList.add('on');
+  if (screen) { PV_SCREEN = screen; $('#preview-screen').value = screen; }
+  if (slug) PV_SLUG = slug;
+  if (!PV_DATA) PV_DATA = await api('GET', '/api/app/bootstrap');
+  const ap = PV_DATA.appearance.colors;
+  const app = $('#preview-app');
+  app.style.setProperty('--pv-primary', ap.primary);
+  app.style.setProperty('--pv-accent', ap.accent);
+  app.style.setProperty('--pv-bg', ap.background);
+  app.style.setProperty('--pv-text', ap.text);
+  await renderPreview();
+}
+$('#preview-close').addEventListener('click', () => $('#preview').classList.remove('on'));
+$('#preview-screen').addEventListener('change', e => { PV_SCREEN = e.target.value; renderPreview(); });
+async function renderPreview() {
+  const app = $('#preview-app');
+  const nav = (PV_DATA.navigation || []);
+  const navHtml = `<div class="pv-nav">${nav.map(k => {
+    const meta = { home: ['🏠', 'Home'], discover: ['🔍', 'Discover'], categories: ['🗂️', 'Families'], collection: ['🔖', 'My animals'], more: ['⚙️', 'More'] }[k] || ['📱', k];
+    const active = PV_SCREEN === k || (PV_SCREEN === 'detail' && k === 'home');
+    return `<span class="${active ? 'active' : ''}" onclick="PV_SCREEN='${esc(k)}';renderPreview()"><b>${meta[0]}</b>${esc(meta[1])}</span>`;
+  }).join('')}</div>`;
+  const screenMeta = PV_DATA.screens.find(s => s.screen_key === PV_SCREEN) || {};
+  const title = screenMeta.title || PV_DATA.app_name;
+  const header = `<div class="app-header">🐾 ${esc(title)}</div>${screenMeta.subtitle ? `<div class="app-sub">${esc(screenMeta.subtitle)}</div>` : ''}`;
+
+  if (PV_SCREEN === 'home' || PV_SCREEN === 'discover' || PV_SCREEN === 'categories') {
+    const [feed, aotd, cats] = await Promise.all([
+      api('GET', PV_SCREEN === 'categories' ? '/api/app/categories' : `/api/app/feed`),
+      api('GET', '/api/app/animal-of-the-day'),
+      api('GET', '/api/app/categories').catch(() => []),
+    ]);
+    const aotdHtml = (PV_SCREEN === 'home' && aotd.animal && screenMeta.config?.show_animal_of_the_day !== false) ? `
+      <div class="pv-aotd" onclick="PV_SLUG='${esc(aotd.animal.slug)}';PV_SCREEN='detail';renderPreview()">
+        <div class="tag">⭐ Animal of the day</div><div class="who">${esc(aotd.animal.name)}</div>
+        <div class="small" style="opacity:.85">Tap to meet ${esc(aotd.animal.name)}!</div></div>` : '';
+    const cards = (PV_SCREEN === 'categories' ? cats : feed.items).map(item => `
+      <div class="pv-card ${PV_SCREEN !== 'home' ? '' : ''}" onclick="PV_SLUG='${esc(item.slug || item.name)}';PV_SCREEN='detail';renderPreview()">
+        <img src="${esc(item.cover || '')}" alt="" loading="lazy" onerror="this.style.background='#FFE3B3'">
+        <div class="pv-name"><span>${esc(item.name)}</span><span>${esc(item.icon || '🔊')}</span></div></div>`).join('');
+    app.innerHTML = header + aotdHtml + (PV_SCREEN === 'home' || PV_SCREEN === 'categories'
+      ? cards
+      : `<div class="pv-grid">${cards}</div>`) + navHtml;
+  } else if (PV_SCREEN === 'detail') {
+    if (!PV_SLUG) { const feed = await api('GET', '/api/app/feed'); PV_SLUG = feed.items[0]?.slug; }
+    const a = await api('GET', `/api/app/animals/${PV_SLUG}`);
+    const sounds = [...a.audio.pronunciations.slice(0, 1), ...a.audio.sounds.slice(0, 1)];
+    app.innerHTML = `
+      <div class="pv-detail-hero"><img src="${esc(a.photos[0]?.url || '')}" onerror="this.style.background='#FFE3B3'">
+        <span class="pv-chip">${esc(a.category.icon || '')} ${esc(a.category.name)}</span></div>
+      <div class="app-header">${esc(a.name)}</div>
+      <div class="app-sub">${esc(a.description || '')}</div>
+      <div class="pv-section">
+        ${sounds.map(s => `<div class="pv-audio-row" onclick="this.querySelector('audio')?.play()"><span class="play">▶</span>
+          <span>${s.type === 'sound' ? '🐮 Animal sound' : '🗣️ How to say it'}</span>
+          <audio src="${esc(s.url)}" preload="none"></audio></div>`).join('')}
+        <div class="pv-gallery" style="display:flex;gap:6px;overflow-x:auto;margin:8px 0">
+          ${a.photos.map(p => `<img src="${esc(p.url)}" style="width:96px;height:72px;object-fit:cover;border-radius:10px" loading="lazy">`).join('')}
+        </div>
+        <h3>Fun facts</h3>
+        ${a.facts.map(f => `<div class="pv-fact">💡 ${esc(f)}</div>`).join('')}
+        <div class="pv-fact">🌍 <b>Habitat:</b> ${esc(a.habitat || '—')} · <b>Region:</b> ${esc(a.region || '—')}<br><b>Diet:</b> ${esc(a.diet || '—')}</div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <div class="pv-btn" style="flex:1">❤️ Like</div><div class="pv-btn" style="flex:1;background:var(--pv-accent)">🔖 Save</div>
+        </div>
+        <div class="muted small" style="margin-top:8px">Report ▲ · Share 📤 (moderation & parental rules apply)</div>
+      </div>` + navHtml;
+  } else if (PV_SCREEN === 'collection') {
+    const col = await api('GET', '/api/app/collection?device_id=preview-device');
+    app.innerHTML = header + `
+      <div class="pv-section"><h3>❤️ Liked (${col.likes.length})</h3>
+        <div class="pv-grid">${col.likes.map(a => `<div class="pv-card" onclick="PV_SLUG='${esc(a.slug)}';PV_SCREEN='detail';renderPreview()"><img src="${esc(a.cover || '')}"><div class="pv-name"><span>${esc(a.name)}</span></div></div>`).join('') || '<p class="muted small">Nothing liked yet.</p>'}</div>
+        <h3 class="mt">🔖 Saved (${col.bookmarks.length})</h3>
+        <div class="pv-grid">${col.bookmarks.map(a => `<div class="pv-card" onclick="PV_SLUG='${esc(a.slug)}';PV_SCREEN='detail';renderPreview()"><img src="${esc(a.cover || '')}"><div class="pv-name"><span>${esc(a.name)}</span></div></div>`).join('') || '<p class="muted small">Nothing saved yet.</p>'}</div>
+      </div>` + navHtml;
+  } else {
+    const pages = PV_DATA.pages || [];
+    app.innerHTML = header + `<div class="pv-section">
+      ${(screenMeta.config?.show_language_picker !== false) ? '<div class="pv-fact">🌍 Language: English ▾</div>' : ''}
+      ${(screenMeta.config?.show_sound_settings !== false) ? '<div class="pv-fact">🔊 Sounds & volume ▾</div>' : ''}
+      ${(screenMeta.config?.show_parents_area !== false) ? '<div class="pv-fact">👪 Grown-ups (PIN) ▾</div>' : ''}
+      ${(screenMeta.config?.show_help !== false) && pages.find(p => p.slug === 'help') ? `<div class="pv-fact" onclick="alert(${esc(JSON.stringify(pages.find(p => p.slug === 'help').title))})">❓ ${esc(pages.find(p => p.slug === 'help').title)}</div>` : ''}
+      ${(screenMeta.config?.show_privacy !== false) && pages.find(p => p.slug === 'privacy') ? `<div class="pv-fact">🔒 ${esc(pages.find(p => p.slug === 'privacy').title)}</div>` : ''}
+      <div class="pv-fact">⏱️ Screen time: ${PV_DATA.engagement.screen_time_limit_minutes || 'no'} limit</div>
+    </div>` + navHtml;
+  }
+}
+
+/* ---------- boot ---------- */
+boot();
+</script>
+</body>
+</html>

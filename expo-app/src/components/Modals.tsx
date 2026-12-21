@@ -2,10 +2,7 @@ import React, { useState } from 'react';
 import {
   Alert,
   FlatList,
-<<<<<<< HEAD
   Image,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -298,7 +295,6 @@ export const SearchFilterModal: React.FC<{
                 }}
                 style={styles.searchResultRow}
               >
-<<<<<<< HEAD
                 {item.photoAsset && (
                   <Image
                     source={item.photoAsset}
@@ -311,11 +307,6 @@ export const SearchFilterModal: React.FC<{
                     {item.translations[settings.language]}
                   </Text>
                   <Text style={styles.searchResultSub} numberOfLines={1}>
-=======
-                <View>
-                  <Text style={styles.searchResultName}>{item.translations[settings.language]}</Text>
-                  <Text style={styles.searchResultSub}>
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
                     {item.categoryLabel} · {item.habitat} · {item.diet}
                   </Text>
                 </View>
@@ -702,7 +693,6 @@ const styles = StyleSheet.create({
   searchResultRow: {
     flexDirection: 'row',
     alignItems: 'center',
-<<<<<<< HEAD
     gap: 12,
     paddingVertical: 10,
     borderBottomWidth: 1,
@@ -714,13 +704,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: '#F3EFE4',
   },
-=======
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F1E9D4',
-  },
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
   searchResultName: {
     fontSize: 15,
     fontWeight: '800',

@@ -1,0 +1,394 @@
+{
+  "timestamp": "2026-12-18T11:29:39.143Z",
+  "base_url": "http://localhost:3000",
+  "passed": 77,
+  "failed": 0,
+  "total": 77,
+  "results": [
+    {
+      "name": "login rejects wrong password",
+      "ok": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "anonymous access blocked",
+      "ok": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "admin login succeeds",
+      "ok": true,
+      "detail": "role=admin"
+    },
+    {
+      "name": "viewer cannot write",
+      "ok": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "editor cannot manage users",
+      "ok": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "create category",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "update category",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "duplicate slug rejected",
+      "ok": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "create animal (draft)",
+      "ok": true,
+      "detail": "status=201"
+    },
+    {
+      "name": "upload 3 photos at once",
+      "ok": true,
+      "detail": "status=201 got=3"
+    },
+    {
+      "name": "first photo auto-became cover",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reorder gallery (photo 3 gets sort_order 1)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "set photo 3 as cover",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "upload pronunciation (en)",
+      "ok": true,
+      "detail": "status=201"
+    },
+    {
+      "name": "replace pronunciation (en) — not duplicated",
+      "ok": true,
+      "detail": "status=200 replaced=true"
+    },
+    {
+      "name": "upload pronunciation (de)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "upload animal sound",
+      "ok": true,
+      "detail": "status=201"
+    },
+    {
+      "name": "pronunciation without language rejected",
+      "ok": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "uploaded audio served from media storage",
+      "ok": true,
+      "detail": "200 audio/wav"
+    },
+    {
+      "name": "uploaded photo served from media storage",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "draft animal NOT in app feed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "publish animal succeeds",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "publish warnings include media check",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "published animal APPEARS in app feed",
+      "ok": true,
+      "detail": "items=20 (before=19)"
+    },
+    {
+      "name": "feed card has cover photo",
+      "ok": true,
+      "detail": "/media/photos/1797593379005-12313226.png"
+    },
+    {
+      "name": "feed card carries translations",
+      "ok": true,
+      "detail": "Tukan"
+    },
+    {
+      "name": "feed grew by exactly one animal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "detail returns 3 photos in reordered order",
+      "ok": true,
+      "detail": "first=66"
+    },
+    {
+      "name": "detail returns pronunciations by language",
+      "ok": true,
+      "detail": "[\"de\",\"en\"]"
+    },
+    {
+      "name": "detail returns animal sound",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "detail view logged (analytics)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "feed settings readable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "feed settings updatable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "manual vertical reorder accepted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "discover returns random subset",
+      "ok": true,
+      "detail": "items=5"
+    },
+    {
+      "name": "animal of the day resolves (scheduled or auto)",
+      "ok": true,
+      "detail": "scheduled: Lion"
+    },
+    {
+      "name": "schedule animal of the day",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "scheduled AOTD date returns toucan",
+      "ok": true,
+      "detail": "toucan"
+    },
+    {
+      "name": "recommendation created (toucan→toucan blocked)",
+      "ok": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "comments OFF by default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app comments rejected while disabled",
+      "ok": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "comments accepted once enabled (pending)",
+      "ok": true,
+      "detail": "status=201"
+    },
+    {
+      "name": "blocked-words filter works (word not on list passes moderation queue)",
+      "ok": true,
+      "detail": "status=201"
+    },
+    {
+      "name": "moderation queue lists pending comments",
+      "ok": true,
+      "detail": "pending=4"
+    },
+    {
+      "name": "Tim’s comment found in moderation queue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "approve comment",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app sees approved comments only",
+      "ok": true,
+      "detail": "count=1"
+    },
+    {
+      "name": "like via app API",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "bookmark via app API",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "collection shows liked + bookmarked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "saved filter created",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "share event accepted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report created",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report appears in moderation list",
+      "ok": true,
+      "detail": "open=2"
+    },
+    {
+      "name": "resolve report",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "parental controls + screen time saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "paw logo upload",
+      "ok": true,
+      "detail": "/media/branding/1797593379100-63bd8e80.png"
+    },
+    {
+      "name": "splash artwork upload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "appearance colors + navigation saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "six screens exist",
+      "ok": true,
+      "detail": "home,discover,categories,detail,collection,more"
+    },
+    {
+      "name": "screen text + config editable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "languages listed",
+      "ok": true,
+      "detail": "en,de,es,fr"
+    },
+    {
+      "name": "language added",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sound defaults saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notification scheduled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "help page saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app bootstrap returns branding+screens+settings",
+      "ok": true,
+      "detail": "primary=#3EC27F"
+    },
+    {
+      "name": "overview totals present",
+      "ok": true,
+      "detail": "views=270 likes=16 plays=131"
+    },
+    {
+      "name": "overview daily series (14 days)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "missing-media report generated",
+      "ok": true,
+      "detail": "problems=0"
+    },
+    {
+      "name": "animals CSV export includes toucan row",
+      "ok": true,
+      "detail": "rows=22"
+    },
+    {
+      "name": "CSV import creates animal",
+      "ok": true,
+      "detail": "{\"created\":1,\"updated\":0,\"errors\":[],\"warnings\":[]}"
+    },
+    {
+      "name": "imported sloth (published) in app feed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "audit log records publish action",
+      "ok": true,
+      "detail": "entries=37"
+    },
+    {
+      "name": "audit log records audio replace",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "audit log records csv import",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cleanup: test animal removed from feed",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -37,19 +37,12 @@ type Props = NativeStackScreenProps<RootStackParamList, 'AnimalDiscovery'>;
 
 const AnimalSlideCard: React.FC<{
   animal: AnimalItem;
-<<<<<<< HEAD
   isLast: boolean;
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
   cardHeight: number;
   cardWidth: number;
   onOpenComments: (animal: AnimalItem) => void;
   onOpenShare: (animal: AnimalItem) => void;
-<<<<<<< HEAD
 }> = ({ animal, isLast, cardHeight, cardWidth, onOpenComments, onOpenShare }) => {
-=======
-}> = ({ animal, cardHeight, cardWidth, onOpenComments, onOpenShare }) => {
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
   const { likedIds, savedIds, toggleLike, toggleSave, settings } = useApp();
   const slides = animal.gallery;
   const loopedSlides = useMemo(() => [...slides, slides[0]], [slides]);
@@ -99,11 +92,7 @@ const AnimalSlideCard: React.FC<{
   }, [cardWidth, slides.length]);
 
   const handlePlaySound = () => {
-<<<<<<< HEAD
     triggerAnimalAudioNative(animal.id, displayName, {
-=======
-    triggerAnimalAudioNative(displayName, animal.soundType, {
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
       globalMuted: settings.globalMuted,
       namePronunciation: settings.namePronunciation,
       animalSounds: settings.animalSounds,
@@ -244,19 +233,12 @@ const AnimalSlideCard: React.FC<{
         </View>
 
         {/* Vertical Swipe Hint */}
-<<<<<<< HEAD
         {!isLast && (
           <View style={styles.swipeHintRow}>
             <ArrowUpDown size={14} color="#0B1941" />
             <Text style={styles.swipeHintText}>Swipe up or down for animals</Text>
           </View>
         )}
-=======
-        <View style={styles.swipeHintRow}>
-          <ArrowUpDown size={14} color="#0B1941" />
-          <Text style={styles.swipeHintText}>Swipe up or down for animals</Text>
-        </View>
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
       </View>
     </View>
   );
@@ -347,16 +329,10 @@ export const AnimalDiscoveryScreen: React.FC<Props> = ({ route, navigation }) =>
           })}
           onViewableItemsChanged={onViewableItemsChanged}
           viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
-<<<<<<< HEAD
           renderItem={({ item, index }: { item: AnimalItem; index: number }) => (
             <AnimalSlideCard
               animal={item}
               isLast={index === categoryAnimals.length - 1}
-=======
-          renderItem={({ item }: { item: AnimalItem }) => (
-            <AnimalSlideCard
-              animal={item}
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
               cardHeight={feedHeight}
               cardWidth={cardWidth}
               onOpenComments={setCommentAnimal}

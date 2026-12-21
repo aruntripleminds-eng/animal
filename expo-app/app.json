@@ -1,3 +1,4 @@
+
 {
   "expo": {
     "name": "Animal Names Generator",
@@ -18,19 +19,14 @@
       },
       "edgeToEdgeEnabled": true
     },
-<<<<<<< HEAD
-    "plugins": [
-      "expo-av",
-      "expo-speech"
-=======
     "extra": {
       "eas": {
         "projectId": "d3191bb6-84cc-4c52-9726-8ea549169991"
       }
     },
     "plugins": [
+      "expo-av",
       "expo-asset"
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     ]
   }
 }

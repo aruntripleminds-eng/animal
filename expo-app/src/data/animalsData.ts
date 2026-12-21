@@ -1,7 +1,6 @@
 import { AnimalItem, AppLanguage, CategoryInfo } from '../types/animal';
 
 export const ANIMAL_PHOTOS = {
-<<<<<<< HEAD
   wild: require('../../assets/images/animal_lion_savanna_1797580870363.jpg'),
   pets: require('../../assets/images/animal_puppy_kitten_1797580871897.jpg'),
   farm: require('../../assets/images/animal_farm_cow_sheep_1797586526401.jpg'),
@@ -65,14 +64,6 @@ export const ANIMAL_PHOTOS = {
   beardedDragon: require('../../assets/images/animal_bearded_dragon.jpg'),
   cornSnake: require('../../assets/images/animal_corn_snake.jpg'),
   komodoDragon: require('../../assets/images/animal_komodo_dragon_1797835700512.jpg'),
-=======
-  lion: require('../../assets/images/animal_lion_savanna_1797580870363.jpg'),
-  elephant: require('../../assets/images/animal_baby_elephant_1797580870509.jpg'),
-  redPanda: require('../../assets/images/animal_red_panda_1797580870731.jpg'),
-  puppyKitten: require('../../assets/images/animal_puppy_kitten_1797580871897.jpg'),
-  dolphin: require('../../assets/images/animal_dolphin_splash_1797580872322.jpg'),
-  macaw: require('../../assets/images/animal_macaw_parrot_1797580873003.jpg'),
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
 };
 
 export const CATEGORIES: CategoryInfo[] = [
@@ -84,15 +75,9 @@ export const CATEGORIES: CategoryInfo[] = [
     cardBg: '#FFD8B8',
     labelBg: '#FFD1A8',
     accentColor: '#F97316',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.wild,
     illustrationKey: 'lion-cub',
     countLabel: '8 animals',
-=======
-    photoAsset: ANIMAL_PHOTOS.lion,
-    illustrationKey: 'lion-cub',
-    countLabel: '5 animals',
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
   },
   {
     id: 'pets',
@@ -102,15 +87,9 @@ export const CATEGORIES: CategoryInfo[] = [
     cardBg: '#DDD4FF',
     labelBg: '#D3C6FF',
     accentColor: '#8B5CF6',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.pets,
     illustrationKey: 'puppy-kitten',
     countLabel: '8 animals',
-=======
-    photoAsset: ANIMAL_PHOTOS.puppyKitten,
-    illustrationKey: 'puppy-kitten',
-    countLabel: '5 animals',
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
   },
   {
     id: 'farm',
@@ -120,14 +99,9 @@ export const CATEGORIES: CategoryInfo[] = [
     cardBg: '#FFF0A8',
     labelBg: '#FFE88A',
     accentColor: '#EAB308',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.farm,
     illustrationKey: 'cow',
     countLabel: '8 animals',
-=======
-    illustrationKey: 'cow',
-    countLabel: '5 animals',
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
   },
   {
     id: 'aquatic',
@@ -137,15 +111,9 @@ export const CATEGORIES: CategoryInfo[] = [
     cardBg: '#BCEBFC',
     labelBg: '#B4E7FC',
     accentColor: '#0EA5E9',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.aquatic,
     illustrationKey: 'dolphin',
     countLabel: '8 animals',
-=======
-    photoAsset: ANIMAL_PHOTOS.dolphin,
-    illustrationKey: 'dolphin',
-    countLabel: '5 animals',
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
   },
   {
     id: 'birds',
@@ -155,15 +123,9 @@ export const CATEGORIES: CategoryInfo[] = [
     cardBg: '#C8F5CA',
     labelBg: '#BEEFC1',
     accentColor: '#22C55E',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.birds,
     illustrationKey: 'macaw',
     countLabel: '8 animals',
-=======
-    photoAsset: ANIMAL_PHOTOS.macaw,
-    illustrationKey: 'macaw',
-    countLabel: '5 animals',
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
   },
   {
     id: 'insects',
@@ -173,14 +135,9 @@ export const CATEGORIES: CategoryInfo[] = [
     cardBg: '#FFD2E0',
     labelBg: '#FBC6D7',
     accentColor: '#EC4899',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.insects,
     illustrationKey: 'butterfly',
     countLabel: '8 animals',
-=======
-    illustrationKey: 'butterfly',
-    countLabel: '5 animals',
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
   },
   {
     id: 'reptiles',
@@ -190,14 +147,9 @@ export const CATEGORIES: CategoryInfo[] = [
     cardBg: '#CAEFAB',
     labelBg: '#BEEB9D',
     accentColor: '#65A30D',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.reptiles,
     illustrationKey: 'gecko',
     countLabel: '8 animals',
-=======
-    illustrationKey: 'gecko',
-    countLabel: '5 animals',
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
   },
 ];
 
@@ -310,10 +262,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '10–15 years',
     soundWord: 'Grrrr-roar!',
     soundType: 'roar',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.tiger,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'tiger',
     funFacts: [
       'No two tigers have the exact same stripe pattern—just like fingerprints!',
@@ -342,10 +291,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '20–25 years',
     soundWord: 'Hum-snort!',
     soundType: 'trumpet',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.giraffe,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'giraffe',
     funFacts: [
       'Giraffes have a 45-centimeter-long purple tongue to protect against sunburn.',
@@ -374,11 +320,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '10–15 years',
     soundWord: 'Woof woof!',
     soundType: 'bark',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.dog,
-=======
-    photoAsset: ANIMAL_PHOTOS.puppyKitten,
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'dog',
     funFacts: [
       'A dog’s nose print is completely unique, just like a human fingerprint.',
@@ -386,11 +328,7 @@ export const ANIMALS: AnimalItem[] = [
       'Puppies wag their tails even while dreaming!',
     ],
     gallery: [
-<<<<<<< HEAD
       { id: 'dog-1', title: 'Happy Puppy', caption: 'Golden pup smiling in sunny meadow grass', variant: 'portrait' },
-=======
-      { id: 'dog-1', title: 'Happy Puppy', caption: 'Golden pup smiling with a kitten pal', variant: 'portrait' },
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
       { id: 'dog-2', title: 'Friendly Ears', caption: 'Soft velvety ears ready for pets', variant: 'closeup' },
       { id: 'dog-3', title: 'Cozy Home', caption: 'Backyard playtime & warm beds', variant: 'habitat' },
     ],
@@ -413,10 +351,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '12–18 years',
     soundWord: 'Meow~',
     soundType: 'meow',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.cat,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'cat',
     funFacts: [
       'Cats spend about 70% of their lives snoozing and dreaming.',
@@ -445,10 +380,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '8–12 years',
     soundWord: 'Sniff-thump!',
     soundType: 'squeak',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.rabbit,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'rabbit',
     funFacts: [
       'Rabbits can see almost 360 degrees around themselves without turning.',
@@ -477,10 +409,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '2–3 years',
     soundWord: 'Squeak!',
     soundType: 'squeak',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.hamster,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'hamster',
     funFacts: [
       'A hamster’s cheek pouches can stretch all the way back to its shoulders!',
@@ -509,10 +438,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '10–15 years',
     soundWord: 'Bloop bloop!',
     soundType: 'splash',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.goldfish,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'goldfish',
     funFacts: [
       'Goldfish actually have great memories that last for months, not seconds!',
@@ -541,10 +467,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '15–20 years',
     soundWord: 'Moooo!',
     soundType: 'moo',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.cow,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'cow',
     funFacts: [
       'Cows have best friends in their herd and feel happier when standing together.',
@@ -573,10 +496,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '25–30 years',
     soundWord: 'Neighhh!',
     soundType: 'neigh',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.horse,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'horse',
     funFacts: [
       'Horses can sleep both standing up and lying down in warm straw.',
@@ -605,10 +525,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '10–12 years',
     soundWord: 'Baaaa!',
     soundType: 'baa',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.sheep,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'sheep',
     funFacts: [
       'Sheep can recognize up to 50 different sheep and human faces for years!',
@@ -637,10 +554,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '12–18 years',
     soundWord: 'Oink oink!',
     soundType: 'oink',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.pig,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'pig',
     funFacts: [
       'Pigs are among the smartest animals and can learn tricks faster than dogs.',
@@ -669,10 +583,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '5–10 years',
     soundWord: 'Cluck cluck!',
     soundType: 'cluck',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.chicken,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'chicken',
     funFacts: [
       'Mother hens softly cluck to their eggs before the chicks even hatch.',
@@ -732,10 +643,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '80–90 years',
     soundWord: 'Whooooom!',
     soundType: 'whale',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.blueWhale,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'whale',
     funFacts: [
       'A blue whale’s heart is roughly the size of a small bumper car!',
@@ -764,10 +672,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '1–5 years',
     soundWord: 'Swoosh!',
     soundType: 'splash',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.octopus,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'octopus',
     funFacts: [
       'An octopus can change both its skin color and texture in under a second!',
@@ -796,10 +701,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '6–10 years',
     soundWord: 'Pop-chirp!',
     soundType: 'splash',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.clownfish,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'clownfish',
     funFacts: [
       'Special mucus on clownfish skin keeps sea anemones from stinging them.',
@@ -828,10 +730,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '50–80 years',
     soundWord: 'Swish~',
     soundType: 'splash',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.seaTurtle,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'sea-turtle',
     funFacts: [
       'Sea turtles can hold their breath underwater for hours while resting.',
@@ -889,10 +788,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '15–20 years',
     soundWord: 'Honk-chirp!',
     soundType: 'chirp',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.penguin,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'penguin',
     funFacts: [
       'Penguins slide across snowy hills on their bellies—called tobogganing!',
@@ -923,10 +819,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '10–15 years',
     soundWord: 'Hoo-hoo!',
     soundType: 'hoot',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.owl,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'owl',
     funFacts: [
       'Owls can turn their heads almost all the way around—270 degrees!',
@@ -955,10 +848,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '20–30 years',
     soundWord: 'Screee-chirp!',
     soundType: 'squawk',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.eagle,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'eagle',
     funFacts: [
       'Eagles have eyesight up to 8 times sharper than human vision!',
@@ -987,10 +877,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '20–30 years',
     soundWord: 'Honk-gabble!',
     soundType: 'chirp',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.flamingo,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'flamingo',
     funFacts: [
       'Baby flamingos are actually born fluffy grey or white before turning pink!',
@@ -1019,10 +906,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '2–8 months',
     soundWord: 'Flutter~',
     soundType: 'buzz',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.butterfly,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'butterfly',
     funFacts: [
       'Butterflies actually taste flowers using tiny sensors on their feet!',
@@ -1053,10 +937,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '6 weeks',
     soundWord: 'Bzzzzz!',
     soundType: 'buzz',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.honeybee,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'honeybee',
     funFacts: [
       'Honeybees flap their wings around 200 times every single second!',
@@ -1085,10 +966,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '1–2 years',
     soundWord: 'Bzz-tick!',
     soundType: 'buzz',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.ladybug,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'ladybug',
     funFacts: [
       'A ladybug can eat up to 5,000 tiny plant pests during its lifetime.',
@@ -1117,10 +995,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '6 months',
     soundWord: 'Whirrrr!',
     soundType: 'buzz',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.dragonfly,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'dragonfly',
     funFacts: [
       'Dragonflies have existed on Earth since before the dinosaurs!',
@@ -1149,10 +1024,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '1–3 years',
     soundWord: 'Tap-tap!',
     soundType: 'squeak',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.ant,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'ant',
     funFacts: [
       'An ant can lift 20 to 50 times its own body weight!',
@@ -1181,10 +1053,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '5–8 years',
     soundWord: 'Shhh-pop!',
     soundType: 'chameleon',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.chameleon,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'chameleon',
     funFacts: [
       'A chameleon’s tongue can be twice as long as its entire body!',
@@ -1215,10 +1084,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '8–15 years',
     soundWord: 'Chirp-click!',
     soundType: 'chirp',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.gecko,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'gecko',
     funFacts: [
       'Unlike most lizards, geckos chirp and click to talk to each other!',
@@ -1247,10 +1113,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '80–150 years',
     soundWord: 'Huff~',
     soundType: 'hiss',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.tortoise,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'tortoise',
     funFacts: [
       'Some giant tortoises can live well over 150 years!',
@@ -1279,10 +1142,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '50–70 years',
     soundWord: 'Bellow-snap!',
     soundType: 'roar',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.crocodile,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'crocodile',
     funFacts: [
       'Mother crocodiles gently carry their newly hatched babies inside their mouths!',
@@ -1311,10 +1171,7 @@ export const ANIMALS: AnimalItem[] = [
     lifespan: '15–20 years',
     soundWord: 'Hiss-nod!',
     soundType: 'hiss',
-<<<<<<< HEAD
     photoAsset: ANIMAL_PHOTOS.iguana,
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
     illustrationKey: 'iguana',
     funFacts: [
       'Iguanas have a special light-sensing spot on top of their heads called a third eye.',
@@ -1329,7 +1186,6 @@ export const ANIMALS: AnimalItem[] = [
     initialLikes: 162,
     initialComments: [],
   },
-<<<<<<< HEAD
 
   // NEW WILD ANIMALS
   {
@@ -1953,8 +1809,6 @@ export const ANIMALS: AnimalItem[] = [
     initialLikes: 215,
     initialComments: [],
   },
-=======
->>>>>>> 8acc552f8500149253f15a8fcaac525080d231cc
 ];
 
 export const DEFAULT_SAVED_IDS = [

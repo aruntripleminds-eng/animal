@@ -6,3 +6,8 @@ coverage/
 *.log
 .env*
 !.env.example
+**/.env
+**/.expo
+**/node_modules
+_admin_inspect/
+tools/

@@ -1,0 +1,19 @@
+{
+  "name": "animal-names-admin",
+  "version": "1.0.0",
+  "description": "Admin dashboard, database, media storage and APIs for the Animal Names Generator kids app",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "seed": "node scripts/seed.js",
+    "reset": "node scripts/seed.js --fresh",
+    "test": "node scripts/test.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "multer": "^2.0.2"
+  }
+}
