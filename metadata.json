@@ -1,0 +1,6 @@
+{
+  "name": "Animal Names Generator",
+  "description": "Playful Android educational app to discover, listen to, and save animals across 7 wildlife categories.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
