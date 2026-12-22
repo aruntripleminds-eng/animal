@@ -17,6 +17,7 @@ export async function getDeviceId(): Promise<string> {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
+    cache: 'no-store',
     headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
   });
   if (!response.ok) throw new Error(`API ${response.status}: ${path}`);
