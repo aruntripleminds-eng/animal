@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Image,
   ScrollView,
@@ -15,12 +15,24 @@ import { CornerClouds, SunburstRays } from '../components/Decorations';
 import { CATEGORIES, ANIMALS } from '../data/animalsData';
 import { CategoryInfo, RootStackParamList } from '../types/animal';
 import { AnimalArtwork } from '../components/AnimalArtwork';
+import { appApi } from '../services/api';
 
 export const CategoriesScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const [categories, setCategories] = useState<CategoryInfo[]>(CATEGORIES);
 
-  const gridCategories = CATEGORIES.slice(0, 6);
-  const fullWidthCategory = CATEGORIES[6];
+  useEffect(() => {
+    let active = true;
+    appApi.categories().then((response: any) => {
+      const rows = Array.isArray(response) ? response : response?.categories;
+      if (!active || !Array.isArray(rows) || !rows.length) return;
+      setCategories(rows.map((cat: any) => {
+        const local = CATEGORIES.find((item) => item.id === cat.slug);
+        return { ...local, id: cat.slug || String(cat.id), name: cat.name || local?.name || '', shortName: cat.name || local?.shortName || '', subtitle: cat.description || local?.subtitle || '', cardBg: cat.color || local?.cardBg || '#FFF0D5', labelBg: cat.color || local?.labelBg || '#FFF0D5', accentColor: cat.color || local?.accentColor || '#3EC27F' } as CategoryInfo;
+      }));
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   const openCategory = (cat: CategoryInfo) => {
     navigation.navigate('AnimalDiscovery', { categoryId: cat.id });
@@ -54,9 +66,9 @@ export const CategoriesScreen: React.FC = () => {
           <Text style={styles.subtitle}>Choose a category</Text>
         </View>
 
-        {/* 2-Column Grid for first 6 categories */}
+        {/* Every published category from the live admin API */}
         <View style={styles.grid}>
-          {gridCategories.map((cat) => (
+          {categories.map((cat) => (
             <TouchableOpacity
               key={cat.id}
               activeOpacity={0.86}
@@ -71,21 +83,6 @@ export const CategoriesScreen: React.FC = () => {
           ))}
         </View>
 
-        {/* Full-Width Reptiles Banner */}
-        {fullWidthCategory && (
-          <TouchableOpacity
-            activeOpacity={0.86}
-            onPress={() => openCategory(fullWidthCategory)}
-            style={[styles.wideCard, { backgroundColor: fullWidthCategory.cardBg }]}
-          >
-            <View style={styles.wideArt}>
-              {renderIllustration(fullWidthCategory, 108)}
-            </View>
-            <View style={styles.wideLabelWrap}>
-              <Text style={styles.wideLabel}>{fullWidthCategory.name}</Text>
-            </View>
-          </TouchableOpacity>
-        )}
       </ScrollView>
     </SafeAreaView>
   );

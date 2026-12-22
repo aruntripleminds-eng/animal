@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Override this for a physical device, for example:
 // EXPO_PUBLIC_API_URL=http://192.168.1.10:3000/api/app
-const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api/app').replace(/\/$/, '');
+const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL || 'https://admin-g2um.onrender.com/api/app').replace(/\/$/, '');
 const DEVICE_KEY = 'animal_names_device_id';
 
 export async function getDeviceId(): Promise<string> {
@@ -17,6 +17,7 @@ export async function getDeviceId(): Promise<string> {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
+    cache: 'no-store',
     headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
   });
   if (!response.ok) throw new Error(`API ${response.status}: ${path}`);
