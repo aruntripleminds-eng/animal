@@ -15,9 +15,12 @@ import { CornerClouds, SunburstRays } from '../components/Decorations';
 import { CATEGORIES, ANIMALS } from '../data/animalsData';
 import { CategoryInfo, RootStackParamList } from '../types/animal';
 import { AnimalArtwork } from '../components/AnimalArtwork';
+import { useApp } from '../context/AppContext';
 
 export const CategoriesScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { categories: liveCategories } = useApp();
+  const categories = liveCategories.length ? liveCategories : CATEGORIES;
 
   const gridCategories = CATEGORIES.slice(0, 6);
   const fullWidthCategory = CATEGORIES[6];
