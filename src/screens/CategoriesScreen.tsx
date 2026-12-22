@@ -22,8 +22,6 @@ export const CategoriesScreen: React.FC = () => {
   const { categories: liveCategories } = useApp();
   const categories = liveCategories.length ? liveCategories : CATEGORIES;
 
-  const gridCategories = CATEGORIES.slice(0, 6);
-  const fullWidthCategory = CATEGORIES[6];
 
   const openCategory = (cat: CategoryInfo) => {
     navigation.navigate('AnimalDiscovery', { categoryId: cat.id });
@@ -57,9 +55,9 @@ export const CategoriesScreen: React.FC = () => {
           <Text style={styles.subtitle}>Choose a category</Text>
         </View>
 
-        {/* 2-Column Grid for first 6 categories */}
+        {/* Dynamic 2-column grid: every category from the backend is rendered. */}
         <View style={styles.grid}>
-          {gridCategories.map((cat) => (
+          {categories.map((cat) => (
             <TouchableOpacity
               key={cat.id}
               activeOpacity={0.86}
@@ -74,21 +72,6 @@ export const CategoriesScreen: React.FC = () => {
           ))}
         </View>
 
-        {/* Full-Width Reptiles Banner */}
-        {fullWidthCategory && (
-          <TouchableOpacity
-            activeOpacity={0.86}
-            onPress={() => openCategory(fullWidthCategory)}
-            style={[styles.wideCard, { backgroundColor: fullWidthCategory.cardBg }]}
-          >
-            <View style={styles.wideArt}>
-              {renderIllustration(fullWidthCategory, 108)}
-            </View>
-            <View style={styles.wideLabelWrap}>
-              <Text style={styles.wideLabel}>{fullWidthCategory.name}</Text>
-            </View>
-          </TouchableOpacity>
-        )}
       </ScrollView>
     </SafeAreaView>
   );
