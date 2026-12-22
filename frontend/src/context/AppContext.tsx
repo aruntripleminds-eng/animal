@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ANIMALS } from '../data/animalsData';
-import { AnimalComment, AppLanguage, AppSettings } from '../types/animal';
+import { AnimalComment, AppLanguage, AppSettings, CategoryInfo } from '../types/animal';
+import { CATEGORIES } from '../data/animalsData';
 import { appApi } from '../services/api';
 
 interface AppContextValue {
@@ -21,6 +22,7 @@ interface AppContextValue {
   email: string;
   setEmail: (email: string) => Promise<boolean>;
   backendOnline: boolean;
+  categories: CategoryInfo[];
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -59,6 +61,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [email, setEmailState] = useState('');
   const [backendOnline, setBackendOnline] = useState(false);
+  const [categories, setCategories] = useState<CategoryInfo[]>(CATEGORIES);
 
   useEffect(() => {
     (async () => {
@@ -74,7 +77,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const storedEmail = await AsyncStorage.getItem(EMAIL_KEY);
         if (storedEmail) setEmailState(storedEmail);
         try {
-          await appApi.feed();
+          const remote = await appApi.categories();
+          const mapped = (remote.categories || []).map((c) => {
+            const local = CATEGORIES.find((x) => x.id === c.slug);
+            return { id: String(c.slug || c.id) as CategoryInfo['id'], name: String(c.name || ''), shortName: String(c.name || ''), subtitle: String(c.description || ''), cardBg: String(c.color || local?.cardBg || '#FFF0D5'), labelBg: String(c.color || local?.labelBg || '#FFF0D5'), accentColor: String(c.color || local?.accentColor || '#3EC27F'), photoAsset: local?.photoAsset, illustrationKey: local?.illustrationKey || 'paw', countLabel: `${c.animal_count || 0} animals` };
+          });
+          if (mapped.length) setCategories(mapped);
           setBackendOnline(true);
         } catch {
           setBackendOnline(false);
@@ -205,6 +213,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         email,
         setEmail,
         backendOnline,
+        categories,
       }}
     >
       {children}

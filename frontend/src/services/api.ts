@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Override this for a physical device, for example:
 // EXPO_PUBLIC_API_URL=http://192.168.1.10:3000/api/app
-const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api/app').replace(/\/$/, '');
+const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL || 'https://admin-g2um.onrender.com/api/app').replace(/\/$/, '');
 const DEVICE_KEY = 'animal_names_device_id';
 
 export async function getDeviceId(): Promise<string> {
@@ -25,6 +25,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export type AppBootstrap = Record<string, unknown>;
 export type AppFeed = { animals?: unknown[]; [key: string]: unknown };
+export type AppCategories = { categories: Array<Record<string, unknown>> };
 export type AppSession = { user: { id: number; email: string } };
 
 export const appApi = {
@@ -32,7 +33,7 @@ export const appApi = {
   bootstrap: () => request<AppBootstrap>('/bootstrap'),
   feed: () => request<AppFeed>('/feed'),
   discover: () => request<unknown>('/discover'),
-  categories: () => request<unknown>('/categories'),
+  categories: async () => { const data = await request<AppCategories | Array<Record<string, unknown>>>('/categories'); return Array.isArray(data) ? { categories: data } : { categories: data.categories || [] }; },
   animal: (slug: string) => request<unknown>(`/animals/${encodeURIComponent(slug)}`),
   event: async (type: string, animalId?: number) => request('/events', {
     method: 'POST',
