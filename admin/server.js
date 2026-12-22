@@ -9,6 +9,27 @@ ensureDefaults();
 
 const app = express();
 app.set('trust proxy', 1);
+
+// The Expo/Vercel client reads the live admin API from the browser. Keep the
+// allow-list explicit so admin mutations are never opened to arbitrary sites.
+const allowedOrigins = new Set([
+  'https://animal-vso6-ten.vercel.app',
+  'https://animal-vso6-git-frontend-tarun-75fc.vercel.app',
+  'http://localhost:8081',
+  'http://localhost:19006',
+  ...(process.env.FRONTEND_ORIGIN || '').split(',').map((origin) => origin.trim()).filter(Boolean),
+]);
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && allowedOrigins.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  }
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true }));
 
