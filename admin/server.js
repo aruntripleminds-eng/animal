@@ -51,6 +51,12 @@ app.use('/api/content', require('./src/appearance'));
 app.use('/api/analytics', require('./src/analytics'));
 app.use('/api/admin', require('./src/admin'));
 app.use('/api', require('./src/csv')); // provides /api/import and /api/export/*
+app.use('/api/app', (req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  next();
+});
 app.use('/api/app', require('./src/app'));
 
 /* ---------- admin dashboard (single self-contained HTML) ---------- */
